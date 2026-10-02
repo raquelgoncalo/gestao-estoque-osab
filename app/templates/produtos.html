@@ -1,0 +1,180 @@
+{% extends 'base.html' %}{% block title %}Produtos{% endblock %}{% block body
+%}{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="count">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">CADASTRO</span>
+      <h1>Produtos</h1>
+      <p>Cadastro, ativação, desativação e consulta.</p>
+    </div>
+  </div>
+  <section class="panel form-panel">
+    <h2>Novo produto</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}" /><label
+        >Nome *<input name="nome" required /></label
+      ><label>Código<input name="codigo" /></label
+      ><label>Família<input name="familia" /></label
+      ><label>Unidade *<input name="unidade" required /></label
+      ><label
+        >Estoque inicial *<input
+          type="number"
+          step="0.001"
+          min="0"
+          name="estoque_inicial"
+          required /></label
+      ><label
+        >Estoque mínimo *<input
+          type="number"
+          step="0.001"
+          min="0"
+          name="estoque_minimo"
+          required /></label
+      ><label class="wide">Descrição<input name="descricao" /></label>
+      <div class="wide">
+        <button class="primary" type="submit">Cadastrar produto</button>
+      </div>
+    </form>
+  </section>
+  <section class="panel analytics-panel">
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Todos os filtros atualizam tabela, indicadores e gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" data-clear-filters>
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          type="search"
+          data-search
+          placeholder="Pesquisar nesta tela" /></label
+      ><label class="filter-field"
+        ><span>Status</span
+        ><select data-filter="active">
+          <option value="all">Todos</option>
+          <option value="1">Ativos</option>
+          <option value="0">Inativos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Família</span
+        ><select data-filter="family" data-options-from="family">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Unidade</span
+        ><select data-filter="unit" data-options-from="unit">
+          <option value="all">Todos</option>
+        </select></label
+      >
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Produtos</span><strong data-kpi="count">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Ativos</span><strong data-kpi="active">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Inativos</span><strong data-kpi="inactive">0</strong>
+    </article>
+  </section>
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Produtos por agrupamento</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span
+        ><select data-group-by>
+          <option value="family">Família</option>
+          <option value="active">Status</option>
+          <option value="unit">Unidade</option>
+        </select></label
+      >
+    </div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+  <section class="panel">
+    <div class="responsive-table produtos-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Família</th>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th>Unidade</th>
+            <th>Estoque inicial</th>
+            <th>Mínimo</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in produtos %}
+          <tr
+            class="js-data-row{% if not p.ativo %} row-inactive{% endif %}"
+            data-active="{{'1' if p.ativo else '0'}}"
+            data-family="{{p.familia or 'Sem família'}}"
+            data-unit="{{p.unidade or '—'}}"
+          >
+            <td><b>{{p.nome}}</b></td>
+            <td>{{p.familia or '—'}}</td>
+            <td>{{p.codigo or '—'}}</td>
+            <td>{{p.descricao or '—'}}</td>
+            <td>{{p.unidade}}</td>
+            <td>{{p.estoque_inicial}}</td>
+            <td>{{p.estoque_minimo}}</td>
+            <td>
+              <span class="status {{'ok' if p.ativo else 'inactive'}}"
+                >{{'Ativo' if p.ativo else 'Inativo'}}</span
+              >
+            </td>
+            <td>
+              <div class="toolbar-stack">
+                <a
+                  class="ghost-link"
+                  href="{{url_for('main.editar_produto',produto_id=p.id)}}"
+                  >Editar</a
+                >
+                <form
+                  method="post"
+                  action="{{url_for('main.alterar_status_produto',produto_id=p.id)}}"
+                >
+                  <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{csrf_token()}}"
+                  /><input
+                    type="hidden"
+                    name="ativo"
+                    value="{{'false' if p.ativo else 'true'}}"
+                  /><button class="ghost" type="submit">
+                    {{'Desativar' if p.ativo else 'Ativar'}}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          <tr data-no-results hidden>
+            <td colspan="9" class="empty">
+              Nenhum produto corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

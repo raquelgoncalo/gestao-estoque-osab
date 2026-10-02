@@ -1,0 +1,47 @@
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Ambientes Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Sessões locais / runtime
+.flask_session/
+instance/
+*.log
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dados reais e exportações
+*.xlsx
+*.xls
+*.csv
+*.ods
+*.db
+*.sqlite
+*.sqlite3
+exports/
+backups/
+uploads/
+
+# Arquivos temporários
+*.tmp
+*.bak
+*.swp
+~$*

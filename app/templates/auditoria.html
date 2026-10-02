@@ -1,0 +1,108 @@
+{% extends 'base.html' %}{% block title %}Auditoria{% endblock %}{% block body
+%}{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="count">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">SEGURANÇA</span>
+      <h1>Auditoria</h1>
+      <p>Eventos registrados automaticamente pelo banco.</p>
+    </div>
+  </div>
+  <section class="panel analytics-panel">
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Todos os filtros atualizam tabela, indicadores e gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" data-clear-filters>
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          type="search"
+          data-search
+          placeholder="Pesquisar nesta tela" /></label
+      ><label class="filter-field"
+        ><span>Ano</span
+        ><select data-filter="year">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Entidade</span
+        ><select data-filter="entity" data-options-from="entity">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Ação</span
+        ><select data-filter="action" data-options-from="action">
+          <option value="all">Todos</option>
+        </select></label
+      >
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Eventos</span><strong data-kpi="count">0</strong>
+    </article>
+  </section>
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Eventos por agrupamento</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span
+        ><select data-group-by>
+          <option value="entity">Entidade</option>
+          <option value="action">Ação</option>
+          <option value="year">Ano</option>
+        </select></label
+      >
+    </div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+  <section class="panel">
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Ação</th>
+            <th>Entidade</th>
+            <th>ID</th>
+            <th>Usuário</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in eventos %}
+          <tr
+            class="js-data-row"
+            data-date="{{e.created_at}}"
+            data-entity="{{e.entidade}}"
+            data-action="{{e.acao}}"
+          >
+            <td>{{e.created_at}}</td>
+            <td>{{e.acao}}</td>
+            <td>{{e.entidade}}</td>
+            <td>{{e.entidade_id or '—'}}</td>
+            <td>{{e.user_id}}</td>
+          </tr>
+          {% endfor %}
+          <tr data-no-results hidden>
+            <td colspan="5" class="empty">
+              Nenhum evento corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

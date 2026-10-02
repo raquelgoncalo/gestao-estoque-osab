@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Painel{% endblock %}
+{% block body %}
+{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="quantity">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div><span class="eyebrow">VISÃO GERAL</span><h1>Gestão de Estoque</h1><p>{% if profile.nome %}Olá, {{profile.nome}}. {% endif %}Resumo operacional e acesso às análises detalhadas.</p></div>
+    <span class="role-badge">{{profile.role or 'usuário'}}</span>
+  </div>
+
+  <section class="analytics-kpis">
+    <article class="analytics-kpi"><span>Produtos ativos</span><strong>{{total_products}}</strong></article>
+    <article class="analytics-kpi"><span>Estoque baixo</span><strong>{{low_stock}}</strong></article>
+    <article class="analytics-kpi"><span>Movimentos de entrada</span><strong>{{entries}}</strong></article>
+    <article class="analytics-kpi"><span>Movimentos de saída</span><strong>{{exits}}</strong></article>
+  </section>
+
+  <section class="panel analytics-panel">
+    <div class="analytics-head"><div><span class="eyebrow">FILTROS</span><h2>Análise das movimentações</h2><p>Ano e mês atualizam os indicadores e o gráfico abaixo.</p></div><button type="button" class="clear-filters" data-clear-filters>Limpar filtros</button></div>
+    <div class="filter-grid dashboard-filter-grid">
+      <label class="filter-field"><span>Ano</span><select data-filter="year"><option value="all">Todos</option></select></label>
+      <label class="filter-field"><span>Mês</span><select data-filter="month"><option value="all">Todos</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></label>
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+
+  <section class="analytics-kpis">
+    <article class="analytics-kpi"><span>Quantidade de entradas filtradas</span><strong data-kpi="entries">0</strong></article>
+    <article class="analytics-kpi"><span>Quantidade de saídas filtradas</span><strong data-kpi="exits">0</strong></article>
+  </section>
+
+  <section class="panel chart-panel">
+    <div class="chart-toolbar"><div><span class="eyebrow">GRÁFICO</span><h2>Movimentação por agrupamento</h2></div><label class="filter-field"><span>Agrupar por</span><select data-group-by><option value="type">Tipo</option><option value="month">Mês</option><option value="year">Ano</option></select></label></div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+
+  <div class="analytics-data-source" aria-hidden="true">
+    {% for m in dashboard_movements %}
+      <span class="js-data-row" data-date="{{m.ocorrido_em or ''}}" data-type="{{m.tipo or ''}}" data-quantity="{{m.quantidade or 0}}"></span>
+    {% endfor %}
+  </div>
+
+  <section class="panel">
+    <div class="section-head"><div><span class="eyebrow">MÓDULOS</span><h2>Acesso rápido</h2></div></div>
+    <div class="modules">
+      <a href="{{url_for('main.produtos')}}">Produtos<span>Cadastro, status e agrupamentos</span></a>
+      <a href="{{url_for('main.movimentacoes')}}">Entradas e saídas<span>Ano, mês, tipo e produto</span></a>
+      <a href="{{url_for('main.inventario')}}">Inventário<span>Saldos, valor e família</span></a>
+      <a href="{{url_for('main.controle')}}">Controle<span>Reposição, valor e fluxo mensal</span></a>
+      <a href="{{url_for('main.compras')}}">Controle NF<span>Documentos e pagamentos</span></a>
+      <a href="{{url_for('main.fornecedores')}}">Fornecedores<span>Parceiros comerciais</span></a>
+      <a href="{{url_for('main.relatorios')}}">Panorama<span>Indicadores consolidados</span></a>
+      <a href="{{url_for('main.catalogo')}}">Ficha de itens<span>Uso, marcas e compra</span></a>
+      <a href="{{url_for('main.historico_compras')}}">Histórico de compras<span>Preço, consumo, ano e mês</span></a>
+      <a href="{{url_for('main.usuarios')}}">Usuários<span>Perfis e permissões</span></a>
+      <a href="{{url_for('main.auditoria')}}">Auditoria<span>Rastreabilidade</span></a>
+    </div>
+  </section>
+</main>
+{% endblock %}

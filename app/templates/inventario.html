@@ -1,0 +1,157 @@
+{% extends 'base.html' %}{% block title %}Inventário{% endblock %}{% block body
+%}{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="value">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">SALDOS</span>
+      <h1>Inventário</h1>
+      <p>
+        Saldo calculado pelo estoque inicial e pelo histórico de entradas e
+        saídas.
+      </p>
+    </div>
+  </div>
+  <section class="panel analytics-panel">
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Todos os filtros atualizam tabela, indicadores e gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" data-clear-filters>
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          type="search"
+          data-search
+          placeholder="Pesquisar nesta tela" /></label
+      ><label class="filter-field"
+        ><span>Status</span
+        ><select data-filter="active">
+          <option value="all">Todos</option>
+          <option value="1">Ativos</option>
+          <option value="0">Inativos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Família</span
+        ><select data-filter="family" data-options-from="family">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Situação</span
+        ><select data-filter="stockstatus">
+          <option value="all">Todos</option>
+          <option value="normal">Normal</option>
+          <option value="low">Estoque baixo</option>
+          <option value="inactive">Inativo</option>
+        </select></label
+      >
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Produtos exibidos</span><strong data-kpi="count">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Ativos</span><strong data-kpi="active">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Inativos</span><strong data-kpi="inactive">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Estoque baixo</span><strong data-kpi="low">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Valor do estoque</span><strong data-kpi="value">0</strong>
+    </article>
+  </section>
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Valor do estoque por agrupamento</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span
+        ><select data-group-by>
+          <option value="family">Família</option>
+          <option value="stockstatus">Situação</option>
+          <option value="active">Status</option>
+        </select></label
+      >
+    </div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+  <section class="panel">
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>ID Produto</th>
+            <th>Nome do Produto</th>
+            <th>Família</th>
+            <th>Código</th>
+            <th>Descrição</th>
+            <th>Unidade</th>
+            {% if role in ['admin','gestor','compras'] %}
+            <th>Valor da Unidade</th>
+            {% endif %}
+            <th>Estoque Inicial</th>
+            <th>Estoque Atual</th>
+            <th>Estoque Mínimo</th>
+            {% if role in ['admin','gestor','compras'] %}
+            <th>Valor em Estoque</th>
+            {% endif %}
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in produtos %}{% set uv=(p.valor_unitario|float if
+          p.valor_unitario is not none else 0) %}{% set sv=(p.saldo|float)*uv %}
+          <tr
+            class="js-data-row{% if not p.ativo %} row-inactive{% endif %}"
+            data-active="{{'1' if p.ativo else '0'}}"
+            data-family="{{p.familia or 'Sem família'}}"
+            data-low="{{'1' if p.ativo and p.baixo else '0'}}"
+            data-stockstatus="{{'inactive' if not p.ativo else ('low' if p.baixo else 'normal')}}"
+            data-value="{{sv}}"
+          >
+            <td>{{p.legacy_id or p.id}}</td>
+            <td><b>{{p.nome}}</b></td>
+            <td>{{p.familia or '—'}}</td>
+            <td>{{p.codigo or '—'}}</td>
+            <td>{{p.descricao or '—'}}</td>
+            <td>{{p.unidade or '—'}}</td>
+            {% if role in ['admin','gestor','compras'] %}
+            <td class="money" data-money="{{uv}}">{{uv}}</td>
+            {% endif %}
+            <td>{{p.estoque_inicial}}</td>
+            <td><b>{{p.saldo}}</b></td>
+            <td>{{p.estoque_minimo}}</td>
+            {% if role in ['admin','gestor','compras'] %}
+            <td class="money" data-money="{{sv}}">{{sv}}</td>
+            {% endif %}
+            <td>
+              {% if not p.ativo %}<span class="status inactive">Inativo</span>{%
+              elif p.baixo %}<span class="status low">Estoque baixo</span>{%
+              else %}<span class="status ok">Normal</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          <tr data-no-results hidden>
+            <td colspan="12" class="empty">
+              Nenhum produto corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}
