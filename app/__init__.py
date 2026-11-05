@@ -48,6 +48,9 @@ def create_app():
     from .routes import bp
     app.register_blueprint(bp)
 
+    from .organizations import organizations_bp
+    app.register_blueprint(organizations_bp)
+
     @app.after_request
     def security_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"

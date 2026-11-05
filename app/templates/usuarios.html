@@ -1,1 +1,213 @@
-{% extends 'base.html' %}{% block title %}Usuários{% endblock %}{% block body %}{% include '_header.html' %}<main class="container" data-analytics-page data-chart-metric="count">{% include '_flash.html' %}<div class="title"><div><span class="eyebrow">ADMINISTRAÇÃO</span><h1>Usuários e permissões</h1><p>Visão dos perfis autorizados.</p></div></div><section class="panel analytics-panel"><div class="analytics-head"><div><span class="eyebrow">FILTROS E AGRUPAMENTOS</span><h2>Explorar dados</h2><p>Todos os filtros atualizam tabela, indicadores e gráfico.</p></div><button type="button" class="clear-filters" data-clear-filters>Limpar filtros</button></div><div class="filter-grid"><label class="filter-field filter-search"><span>Pesquisar</span><input type="search" data-search placeholder="Pesquisar nesta tela"></label><label class="filter-field"><span>Perfil</span><select data-filter="role" data-options-from="role"><option value="all">Todos</option></select></label><label class="filter-field"><span>Status</span><select data-filter="active"><option value="all">Todos</option><option value="1">Ativos</option><option value="0">Inativos</option></select></label><label class="filter-field"><span>Ano de criação</span><select data-filter="year"><option value="all">Todos</option></select></label></div><p class="filter-summary" data-filter-summary></p></section><section class="analytics-kpis"><article class="analytics-kpi"><span>Usuários</span><strong data-kpi="count">0</strong></article><article class="analytics-kpi"><span>Ativos</span><strong data-kpi="active">0</strong></article><article class="analytics-kpi"><span>Inativos</span><strong data-kpi="inactive">0</strong></article><article class="analytics-kpi"><span>Perfis</span><strong data-kpi="roles">0</strong></article></section><section class="panel chart-panel"><div class="chart-toolbar"><div><span class="eyebrow">GRÁFICO</span><h2>Usuários por agrupamento</h2></div><label class="filter-field"><span>Agrupar por</span><select data-group-by><option value="role">Perfil</option><option value="active">Status</option><option value="year">Ano</option></select></label></div><div class="dynamic-chart" data-dynamic-chart></div></section><section class="panel"><div class="responsive-table"><table><thead><tr><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Criado em</th></tr></thead><tbody>{% for u in usuarios %}<tr class="js-data-row" data-role="{{u.role}}" data-active="{{'1' if u.ativo else '0'}}" data-date="{{u.created_at}}"><td>{{u.nome or '—'}}</td><td><span class="role-badge">{{u.role}}</span></td><td>{{'Sim' if u.ativo else 'Não'}}</td><td>{{u.created_at}}</td></tr>{% endfor %}<tr data-no-results hidden><td colspan="4" class="empty">Nenhum usuário corresponde aos filtros.</td></tr></tbody></table></div></section></main>{% endblock %}
+{% extends 'base.html' %}{% block title %}Usuários{% endblock %}{% block body
+%}{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="count">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">ADMINISTRAÇÃO</span>
+      <h1>Usuários e permissões</h1>
+      <p>Visão dos perfis autorizados.</p>
+    </div>
+  </div>
+
+  <!-- CADASTRO DE USUÁRIOS -->
+  <section class="panel form-panel">
+    <div class="title">
+      <div>
+        <span class="eyebrow">ADMINISTRAÇÃO</span>
+        <h2>Cadastrar novo usuário</h2>
+        <p>Crie acessos para administradores, assistentes e clientes.</p>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      action="{{ url_for('main.criar_usuario') }}"
+      class="form-grid"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <label>
+        Nome completo *
+        <input
+          type="text"
+          name="nome"
+          required
+          maxlength="150"
+          placeholder="Nome do usuário"
+        />
+      </label>
+
+      <label>
+        E-mail de acesso *
+        <input
+          type="email"
+          name="email"
+          required
+          placeholder="usuario@email.com"
+        />
+      </label>
+
+      <label>
+        Perfil de acesso *
+        <select name="role" id="perfilUsuario" required>
+          <option value="">Selecione</option>
+          <option value="admin">Administrador</option>
+          <option value="estoque">Assistente do almoxarifado</option>
+          <option value="cliente">Cliente</option>
+        </select>
+      </label>
+
+      <label id="campoEstabelecimento" style="display: none">
+        Estabelecimento *
+        <select name="organization_id" id="estabelecimentoUsuario">
+          <option value="">Selecione o estabelecimento</option>
+
+          {% for item in estabelecimentos %}
+          <option value="{{ item.id }}">
+            {{ item.nome }} — {{ item.tipo }}
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div class="wide">
+        <button class="primary" type="submit" disabled>
+          Criar usuário e enviar convite
+        </button>
+        <p>
+          O envio de convites será habilitado depois de implementarmos a criação
+          segura de contas.
+        </p>
+      </div>
+    </form>
+  </section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const perfil = document.getElementById("perfilUsuario");
+      const campo = document.getElementById("campoEstabelecimento");
+      const estabelecimento = document.getElementById("estabelecimentoUsuario");
+
+      function atualizarFormulario() {
+        const cliente = perfil.value === "cliente";
+
+        campo.style.display = cliente ? "" : "none";
+        estabelecimento.required = cliente;
+
+        if (!cliente) {
+          estabelecimento.value = "";
+        }
+      }
+
+      perfil.addEventListener("change", atualizarFormulario);
+      atualizarFormulario();
+    });
+  </script>
+
+  <section class="panel analytics-panel">
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Todos os filtros atualizam tabela, indicadores e gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" data-clear-filters>
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          type="search"
+          data-search
+          placeholder="Pesquisar nesta tela" /></label
+      ><label class="filter-field"
+        ><span>Perfil</span
+        ><select data-filter="role" data-options-from="role">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Status</span
+        ><select data-filter="active">
+          <option value="all">Todos</option>
+          <option value="1">Ativos</option>
+          <option value="0">Inativos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Ano de criação</span
+        ><select data-filter="year">
+          <option value="all">Todos</option>
+        </select></label
+      >
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Usuários</span><strong data-kpi="count">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Ativos</span><strong data-kpi="active">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Inativos</span><strong data-kpi="inactive">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Perfis</span><strong data-kpi="roles">0</strong>
+    </article>
+  </section>
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Usuários por agrupamento</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span
+        ><select data-group-by>
+          <option value="role">Perfil</option>
+          <option value="active">Status</option>
+          <option value="year">Ano</option>
+        </select></label
+      >
+    </div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+  <section class="panel">
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Perfil</th>
+            <th>Ativo</th>
+            <th>Criado em</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in usuarios %}
+          <tr
+            class="js-data-row"
+            data-role="{{u.role}}"
+            data-active="{{'1' if u.ativo else '0'}}"
+            data-date="{{u.created_at}}"
+          >
+            <td>{{u.nome or '—'}}</td>
+            <td><span class="role-badge">{{u.role}}</span></td>
+            <td>{{'Sim' if u.ativo else 'Não'}}</td>
+            <td>{{u.created_at}}</td>
+          </tr>
+          {% endfor %}
+          <tr data-no-results hidden>
+            <td colspan="4" class="empty">
+              Nenhum usuário corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -18,6 +18,8 @@ PERMISSIONS = {
         "pedidos_aprovar",
         "notas_emitir",
         "relatorios_visualizar",
+        "estabelecimentos_visualizar", "estabelecimentos_gerenciar",
+        "usuarios_vincular",
     },
     "estoque": {
         "produtos_visualizar",
@@ -28,6 +30,7 @@ PERMISSIONS = {
         "pedidos_aprovar",
         "notas_emitir",
         "relatorios_visualizar",
+        "estabelecimentos_visualizar",
     },
     "cliente": {
         "produtos_visualizar",
@@ -35,6 +38,7 @@ PERMISSIONS = {
         "estoque_baixar_proprio",
         "pedidos_criar",
         "pedidos_visualizar_proprios",
+        "estabelecimentos_visualizar_proprio",
     },
 }
 

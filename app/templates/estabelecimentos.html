@@ -1,0 +1,233 @@
+{% extends 'base.html' %} {% block title %}Estabelecimentos | OSAB{% endblock %}
+{% block body %} {% include '_header.html' %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/estabelecimentos.css') }}"
+/>
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/estabelecimentos-mobile.css') }}"
+/>
+<main class="container" id="pagina-estabelecimentos">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">GESTÃO DE CLIENTES</span>
+      <h1>Estabelecimentos</h1>
+      <p>
+        Cadastro, consulta e acompanhamento de lojas, funerárias e
+        almoxarifados.
+      </p>
+    </div>
+  </div>
+
+  {% if pode_gerenciar %}
+  <section class="panel form-panel">
+    <h2>Novo estabelecimento</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <label
+        >Nome *<input
+          name="nome"
+          maxlength="200"
+          required
+          placeholder="Nome do estabelecimento"
+      /></label>
+      <label
+        >Tipo *<select name="tipo" required>
+          <option value="">Selecione</option>
+          <option value="loja">Loja</option>
+          <option value="funeraria">Funerária</option>
+          <option value="almoxarifado">Almoxarifado</option>
+        </select></label
+      >
+      <label
+        >CNPJ<input name="cnpj" maxlength="20" placeholder="00.000.000/0001-00"
+      /></label>
+      <label
+        >Telefone<input
+          type="tel"
+          name="telefone"
+          maxlength="25"
+          placeholder="(00) 00000-0000"
+      /></label>
+      <label class="wide"
+        >Endereço<input
+          name="endereco"
+          maxlength="300"
+          placeholder="Endereço completo"
+      /></label>
+      <div class="wide">
+        <button class="primary" type="submit">Cadastrar estabelecimento</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  <section
+    class="panel analytics-panel"
+    aria-label="Filtros de estabelecimentos"
+  >
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Os filtros atualizam a tabela, os indicadores e o gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" id="est-limpar">
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid est-filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          id="est-busca"
+          type="search"
+          placeholder="Nome, CNPJ, telefone ou endereço"
+      /></label>
+      <label class="filter-field"
+        ><span>Tipo</span
+        ><select id="est-tipo">
+          <option value="all">Todos</option>
+          <option value="loja">Loja</option>
+          <option value="funeraria">Funerária</option>
+          <option value="almoxarifado">Almoxarifado</option>
+        </select></label
+      >
+      <label class="filter-field"
+        ><span>Status</span
+        ><select id="est-status">
+          <option value="all">Todos</option>
+          <option value="1">Ativos</option>
+          <option value="0">Inativos</option>
+        </select></label
+      >
+      <label class="filter-field"
+        ><span>Ano de cadastro</span
+        ><select id="est-ano">
+          <option value="all">Todos</option>
+        </select></label
+      >
+      <label class="filter-field"
+        ><span>Mês</span
+        ><select id="est-mes">
+          <option value="all">Todos</option>
+          {% for mes, nome in
+          [(1,'Janeiro'),(2,'Fevereiro'),(3,'Março'),(4,'Abril'),(5,'Maio'),(6,'Junho'),(7,'Julho'),(8,'Agosto'),(9,'Setembro'),(10,'Outubro'),(11,'Novembro'),(12,'Dezembro')]
+          %}
+          <option value="{{ '%02d'|format(mes) }}">{{ nome }}</option>
+          {% endfor %}
+        </select></label
+      >
+      <label class="filter-field"
+        ><span>De</span><input id="est-de" type="date"
+      /></label>
+      <label class="filter-field"
+        ><span>Até</span><input id="est-ate" type="date"
+      /></label>
+    </div>
+    <p class="filter-summary" id="est-resumo" aria-live="polite"></p>
+  </section>
+
+  <section class="analytics-kpis" aria-label="Indicadores de estabelecimentos">
+    <article class="analytics-kpi">
+      <span>Estabelecimentos</span><strong id="est-total">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Ativos</span><strong id="est-ativos">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Inativos</span><strong id="est-inativos">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Lojas</span><strong id="est-lojas">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Funerárias</span><strong id="est-funerarias">0</strong>
+    </article>
+  </section>
+
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Estabelecimentos por agrupamento</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span>
+        <select id="est-agrupar">
+          <option value="tipo">Tipo</option>
+          <option value="status">Status</option>
+          <option value="ano">Ano de cadastro</option>
+          <option value="mes">Mês de cadastro</option>
+        </select>
+      </label>
+    </div>
+    <div class="dynamic-chart" id="est-grafico" aria-live="polite"></div>
+  </section>
+
+  <section class="panel est-tabela-panel">
+    <div class="est-tabela-cabecalho">
+      <div>
+        <span class="eyebrow">REGISTROS</span>
+        <h2>Estabelecimentos cadastrados</h2>
+      </div>
+      <button type="button" class="clear-filters" id="est-exportar">
+        Exportar CSV filtrado
+      </button>
+    </div>
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Tipo</th>
+            <th>CNPJ</th>
+            <th>Telefone</th>
+            <th>Endereço</th>
+            <th>Cadastro</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="est-corpo">
+          {% for item in estabelecimentos %}
+          <tr
+            class="est-registro{% if not item.ativo %} row-inactive{% endif %}"
+            data-tipo="{{ item.tipo|e }}"
+            data-active="{{ '1' if item.ativo else '0' }}"
+            data-date="{{ (item.created_at or '')[:10]|e }}"
+          >
+            <td><b>{{ item.nome }}</b></td>
+            <td>
+              {% if item.tipo == 'loja' %}Loja{% elif item.tipo == 'funeraria'
+              %}Funerária{% else %}Almoxarifado{% endif %}
+            </td>
+            <td>{{ item.cnpj or '—' }}</td>
+            <td>{{ item.telefone or '—' }}</td>
+            <td>{{ item.endereco or '—' }}</td>
+            <td>
+              {{ (item.created_at or '')[:10] if item.created_at else '—' }}
+            </td>
+            <td>
+              <span class="status {{ 'ok' if item.ativo else 'inactive' }}"
+                >{{ 'Ativo' if item.ativo else 'Inativo' }}</span
+              >
+            </td>
+          </tr>
+          {% endfor %}
+          <tr id="est-vazio" hidden>
+            <td colspan="7" class="empty">
+              Nenhum estabelecimento corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script
+  src="{{ url_for('static', filename='js/estabelecimentos.js') }}"
+  defer
+></script>
+{% endblock %}

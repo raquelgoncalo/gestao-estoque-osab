@@ -1,0 +1,11 @@
+@media (max-width: 1100px) {
+  #pagina-estabelecimentos .est-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pagina-estabelecimentos .est-filter-grid .filter-search { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  #pagina-estabelecimentos .est-filter-grid { grid-template-columns: 1fr; }
+  #pagina-estabelecimentos .est-filter-grid .filter-search { grid-column: auto; }
+  #pagina-estabelecimentos .est-tabela-cabecalho { flex-direction: column; align-items: stretch; }
+  #pagina-estabelecimentos .est-tabela-cabecalho button { width: 100%; }
+  #pagina-estabelecimentos .est-tabela-panel { padding: 14px; }
+}

@@ -1,0 +1,11 @@
+/* Extensão do padrão visual OSAB; reutiliza analytics.css e app.css. */
+#pagina-estabelecimentos .est-filter-grid { grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(135px, 1fr)); }
+#pagina-estabelecimentos .est-tabela-panel { padding: 20px; }
+#pagina-estabelecimentos .est-tabela-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+#pagina-estabelecimentos .est-tabela-cabecalho h2 { margin: 4px 0 0; }
+#pagina-estabelecimentos .responsive-table { max-width: 100%; overflow-x: auto; }
+#pagina-estabelecimentos .responsive-table table { min-width: 1040px; width: 100%; }
+#pagina-estabelecimentos .responsive-table th, #pagina-estabelecimentos .responsive-table td { padding: 12px 14px; text-align: left; vertical-align: middle; }
+#pagina-estabelecimentos .responsive-table td:nth-child(5) { min-width: 220px; }
+#pagina-estabelecimentos .responsive-table tbody tr:hover { background: #faf8f5; }
+#pagina-estabelecimentos .est-registro[hidden], #pagina-estabelecimentos #est-vazio[hidden] { display: none !important; }

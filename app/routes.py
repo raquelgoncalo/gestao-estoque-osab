@@ -2,6 +2,8 @@ from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
+from .admin_client import get_admin_supabase
+
 from flask import (
     Blueprint,
     flash,
@@ -1978,20 +1980,33 @@ def historico_compras():
 # USUÁRIOS
 # ============================================================
 
-@bp.route("/usuarios")
+
+@bp.route("/usuarios", methods=["GET"])
 def usuarios():
     guard = require_permission("usuarios_gerenciar")
 
-    if guard:
+    if guard is not None:
         return guard
 
     try:
+        c = client()
+
+        # Buscar estabelecimentos ativos
+        estabelecimentos = (
+            c.table("organizations")
+            .select("id,nome,tipo")
+            .eq("ativo", True)
+            .order("nome")
+            .execute()
+            .data
+            or []
+        )
+
+        # Buscar usuários cadastrados
         rows = (
-            client()
-            .table("profiles")
+            c.table("profiles")
             .select(
-                "id,nome,role,"
-                "ativo,created_at"
+                "id,nome,role,ativo,created_at"
             )
             .order("created_at")
             .execute()
@@ -2002,20 +2017,152 @@ def usuarios():
         return render_template(
             "usuarios.html",
             usuarios=rows,
+            estabelecimentos=estabelecimentos,
         )
 
     except Exception:
         flash(
-            "Somente administradores "
-            "podem consultar todos "
-            "os usuários.",
+            "Não foi possível carregar os usuários.",
             "error",
         )
 
         return render_template(
             "usuarios.html",
             usuarios=[],
+            estabelecimentos=[],
         )
+
+# ============================================================
+# CADASTRAR USUARIO E ENVIAR CONVITE
+# ============================================================
+
+@bp.route("/usuarios/criar", methods=["POST"])
+def criar_usuario():
+    guard = require_permission("usuarios_gerenciar")
+
+    if guard is not None:
+        return guard
+
+    nome = request.form.get("nome", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    role = request.form.get("role", "").strip()
+    organization_id = request.form.get(
+        "organization_id", ""
+    ).strip()
+
+    destino = url_for("main.usuarios")
+
+    if not nome or not email or "@" not in email:
+        flash("Informe nome e e-mail válidos.", "error")
+        return redirect(destino)
+
+    if role not in {"admin", "estoque", "cliente"}:
+        flash("Perfil de acesso inválido.", "error")
+        return redirect(destino)
+
+    if role == "cliente":
+        if not organization_id.isdigit():
+            flash(
+                "Selecione o estabelecimento do cliente.",
+                "error"
+            )
+            return redirect(destino)
+
+        try:
+            estabelecimento = (
+                client()
+                .table("organizations")
+                .select("id")
+                .eq("id", int(organization_id))
+                .eq("ativo", True)
+                .limit(1)
+                .execute()
+                .data
+                or []
+            )
+
+            if not estabelecimento:
+                flash(
+                    "Estabelecimento inválido ou inativo.",
+                    "error"
+                )
+                return redirect(destino)
+
+        except Exception:
+            flash(
+                "Não foi possível validar o estabelecimento.",
+                "error"
+            )
+            return redirect(destino)
+
+    admin = None
+    novo_usuario_id = None
+
+    try:
+        admin = get_admin_supabase()
+
+        # Cria a conta e envia um convite por e-mail.
+        convite = admin.auth.admin.invite_user_by_email(
+            email
+        )
+
+        if not convite.user:
+            raise RuntimeError("Convite sem usuário retornado.")
+
+        novo_usuario_id = str(convite.user.id)
+
+        # Inicialmente, a conta fica sem acesso.
+        admin.table("profiles").upsert({
+            "id": novo_usuario_id,
+            "nome": nome,
+            "role": "consulta",
+            "ativo": False,
+        }).execute()
+
+        # Vincula o cliente ao estabelecimento.
+        if role == "cliente":
+            admin.table("organization_users").insert({
+                "organization_id": int(organization_id),
+                "user_id": novo_usuario_id,
+            }).execute()
+
+        # Ativa somente após concluir as etapas.
+        admin.table("profiles").update({
+            "nome": nome,
+            "role": role,
+            "ativo": True,
+        }).eq("id", novo_usuario_id).execute()
+
+        flash(
+            "Usuário cadastrado. Convite enviado por e-mail.",
+            "success"
+        )
+
+    except Exception:
+        # Impede acesso se o cadastro ficou incompleto.
+        if admin is not None and novo_usuario_id:
+            try:
+                admin.table("profiles").update({
+                    "ativo": False,
+                    "role": "consulta",
+                }).eq("id", novo_usuario_id).execute()
+            except Exception:
+                pass
+
+            try:
+                admin.auth.admin.delete_user(
+                    novo_usuario_id
+                )
+            except Exception:
+                pass
+
+        flash(
+            "Não foi possível concluir o cadastro. "
+            "Confira o Supabase Auth antes de tentar novamente.",
+            "error"
+        )
+
+    return redirect(destino)
 
 
 # ============================================================
