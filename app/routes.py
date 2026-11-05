@@ -343,7 +343,20 @@ def dashboard():
 def produtos():
     guard = require_login()
 
-    if guard:
+    if guard is not None:
+        return guard
+
+    # Clientes ainda não podem acessar
+    # o catálogo interno do almoxarifado.
+    permission = (
+        "produtos_cadastrar"
+        if request.method == "POST"
+        else "estoque_visualizar"
+    )
+
+    guard = require_permission(permission)
+
+    if guard is not None:
         return guard
 
     try:
@@ -482,9 +495,9 @@ def produtos():
     methods=["GET", "POST"],
 )
 def editar_produto(produto_id):
-    guard = require_login()
+    guard = require_permission("produtos_editar")
 
-    if guard:
+    if guard is not None:
         return guard
 
     try:
@@ -639,9 +652,9 @@ def editar_produto(produto_id):
     methods=["POST"],
 )
 def alterar_status_produto(produto_id):
-    guard = require_login()
+    guard = require_permission("produtos_excluir")
 
-    if guard:
+    if guard is not None:
         return guard
 
     novo_status = (
@@ -712,9 +725,9 @@ def alterar_status_produto(produto_id):
     methods=["GET", "POST"],
 )
 def movimentacoes():
-    guard = require_login()
+    guard = require_permission("estoque_movimentar")
 
-    if guard:
+    if guard is not None:
         return guard
 
     try:
