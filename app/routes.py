@@ -15,6 +15,7 @@ from flask import (
 
 from .extensions import limiter
 from .exports import build_export
+from .permissions import has_permission
 
 from .supabase_client import (
     get_authenticated_supabase,
@@ -77,6 +78,26 @@ def current_profile(c):
     )
 
     return (response.data or [None])[0]
+
+
+def require_permission(permission):
+    guard = require_login()
+
+    if guard is not None:
+        return guard
+
+    try:
+        profile = current_profile(client())
+    except Exception:
+        from flask import abort
+        abort(503, description="Não foi possível verificar suas permissões.")
+
+    if not has_permission(profile, permission):
+        from flask import abort
+        abort(403, description="Você não tem permissão para acessar esta página.")
+
+    return None
+
 
 
 def calculate_balances(products, moves):
@@ -1946,7 +1967,7 @@ def historico_compras():
 
 @bp.route("/usuarios")
 def usuarios():
-    guard = require_login()
+    guard = require_permission("usuarios_gerenciar")
 
     if guard:
         return guard
