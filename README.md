@@ -1,5 +1,8 @@
 # Gestão de Estoque OSAB
 
+<img width="1920" height="1430" alt="image" src="https://github.com/user-attachments/assets/72a00069-5276-42bf-ba59-fb2db34c0e00" />
+
+
 Aplicação Flask + Supabase construída a partir da estrutura funcional da planilha de gestão de estoque. O banco é normalizado; os meses são derivados das datas, em vez de duplicar doze blocos de colunas.
 
 ## Módulos
@@ -40,3 +43,6 @@ O `.gitignore` exclui segredos, sessões, ambientes Python, planilhas, CSVs, ban
 
 ## Observação
 Nenhuma aplicação conectada à internet tem risco zero. Antes do uso empresarial, valide RLS por perfil, MFA, backup/restauração, HTTPS e os fluxos de autorização com contas de teste separadas.
+
+<a href="https://gestao-estoque-m7s4.onrender.com/">Live Preview</a>
+========
