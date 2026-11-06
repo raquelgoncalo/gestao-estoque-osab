@@ -6,6 +6,7 @@ from .admin_client import get_admin_supabase
 
 from flask import (
     Blueprint,
+    abort,
     flash,
     redirect,
     render_template,
@@ -140,10 +141,25 @@ def calculate_balances(products, moves):
 
 @bp.route("/")
 def index():
-    if signed_in():
-        return redirect(url_for("main.dashboard"))
+    if not signed_in():
+        return redirect(url_for("main.login"))
 
-    return redirect(url_for("main.login"))
+    try:
+        perfil = current_profile(client())
+    except Exception:
+        abort(503, description="Não foi possível verificar o perfil.")
+
+    if not perfil or not perfil.get("ativo"):
+        session.clear()
+        return redirect(url_for("main.login"))
+
+    if perfil.get("role") == "cliente":
+        return redirect(
+            url_for("organizations.estabelecimentos")
+        )
+
+    return redirect(url_for("main.dashboard"))
+
 
 
 # ============================================================
@@ -154,7 +170,8 @@ def index():
 @limiter.limit("5 per minute", methods=["POST"])
 def login():
     if signed_in():
-        return redirect(url_for("main.dashboard"))
+        return redirect(url_for("main.index"))
+
 
     if request.method == "POST":
         email = request.form.get("email", "").strip()
@@ -203,7 +220,31 @@ def login():
 
             session["user_id"] = str(auth.user.id)
 
+            # Confirma que o usuário possui perfil ativo.
+            try:
+                perfil = current_profile(client())
+            except Exception:
+                session.clear()
+                flash(
+                    "Não foi possível verificar seu acesso.",
+                    "error",
+                )
+                return redirect(url_for("main.login"))
+
+            if not perfil or not perfil.get("ativo"):
+                session.clear()
+                flash(
+                    "Conta sem perfil ativo. Contate o administrador.",
+                    "error",
+                )
+                return redirect(url_for("main.login"))
+
             session.permanent = True
+
+            if perfil.get("role") == "cliente":
+                return redirect(
+                    url_for("organizations.estabelecimentos")
+                )
 
             return redirect(
                 url_for("main.dashboard")
@@ -238,8 +279,24 @@ def logout():
 def dashboard():
     guard = require_login()
 
-    if guard:
+    if guard is not None:
         return guard
+
+    try:
+        perfil = current_profile(client())
+    except Exception:
+        abort(503, description="Não foi possível verificar o perfil.")
+
+    if not perfil or not perfil.get("ativo"):
+        abort(403)
+
+    if perfil.get("role") == "cliente":
+        abort(403)
+
+    if perfil.get("role") not in {
+        "admin", "gestor", "estoque", "compras", "consulta"
+    }:
+        abort(403)
 
     try:
         c = client()
@@ -885,9 +942,23 @@ def movimentacoes():
 
 @bp.route("/inventario")
 def inventario():
+
     guard = require_login()
-    if guard:
+
+    if guard is not None:
         return guard
+
+    try:
+        profile = current_profile(client())
+    except Exception:
+        abort(503, description="Não foi possível verificar o acesso.")
+
+    if not profile or not profile.get("ativo"):
+        abort(403)
+
+    if profile.get("role") == "cliente":
+        abort(403)
+
     try:
         c = client()
         profile = current_profile(c) or {}
@@ -919,9 +990,23 @@ def inventario():
 
 @bp.route("/controle")
 def controle():
+
     guard = require_login()
-    if guard:
+
+    if guard is not None:
         return guard
+
+    try:
+        profile = current_profile(client())
+    except Exception:
+        abort(503, description="Não foi possível verificar o acesso.")
+
+    if not profile or not profile.get("ativo"):
+        abort(403)
+
+    if profile.get("role") == "cliente":
+        abort(403)
+
     try:
         c = client()
         profile = current_profile(c) or {}
@@ -974,10 +1059,23 @@ def controle():
     methods=["GET", "POST"],
 )
 def fornecedores():
+
     guard = require_login()
 
-    if guard:
+    if guard is not None:
         return guard
+
+    try:
+        profile = current_profile(client())
+    except Exception:
+        abort(503, description="Não foi possível verificar o acesso.")
+
+    if not profile or not profile.get("ativo"):
+        abort(403)
+
+    if profile.get("role") == "cliente":
+        abort(403)
+
 
     try:
         c = client()
@@ -1077,9 +1175,9 @@ def fornecedores():
     methods=["GET", "POST"],
 )
 def compras():
-    guard = require_login()
+    guard = require_permission("compras_visualizar")
 
-    if guard:
+    if guard is not None:
         return guard
 
     try:
@@ -1256,9 +1354,9 @@ def compras():
 
 @bp.route("/relatorios")
 def relatorios():
-    guard = require_login()
+    guard = require_permission("relatorios_visualizar")
 
-    if guard:
+    if guard is not None:
         return guard
 
     try:
@@ -1512,10 +1610,23 @@ def relatorios():
     methods=["GET", "POST"],
 )
 def catalogo():
+
     guard = require_login()
 
-    if guard:
+    if guard is not None:
         return guard
+
+    try:
+        profile = current_profile(client())
+    except Exception:
+        abort(503, description="Não foi possível verificar o acesso.")
+
+    if not profile or not profile.get("ativo"):
+        abort(403)
+
+    if profile.get("role") == "cliente":
+        abort(403)
+
 
     try:
         c = client()
@@ -1757,10 +1868,23 @@ def catalogo():
     methods=["GET", "POST"],
 )
 def historico_compras():
+
     guard = require_login()
 
-    if guard:
+    if guard is not None:
         return guard
+
+    try:
+        profile = current_profile(client())
+    except Exception:
+        abort(503, description="Não foi possível verificar o acesso.")
+
+    if not profile or not profile.get("ativo"):
+        abort(403)
+
+    if profile.get("role") == "cliente":
+        abort(403)
+
 
     try:
         c = client()
@@ -2112,7 +2236,7 @@ def criar_usuario():
         novo_usuario_id = str(convite.user.id)
 
         # Inicialmente, a conta fica sem acesso.
-        admin.table("profiles").upsert({
+        admin.table("profiles").insert({
             "id": novo_usuario_id,
             "nome": nome,
             "role": "consulta",
@@ -2126,43 +2250,43 @@ def criar_usuario():
                 "user_id": novo_usuario_id,
             }).execute()
 
-        # Ativa somente após concluir as etapas.
-        admin.table("profiles").update({
-            "nome": nome,
-            "role": role,
-            "ativo": True,
-        }).eq("id", novo_usuario_id).execute()
+        # Ativa o perfil após criar o vínculo necessário.
+        resultado = (
+            admin.table("profiles")
+            .update({
+                "nome": nome,
+                "role": role,
+                "ativo": True,
+            })
+            .eq("id", novo_usuario_id)
+            .execute()
+        )
+
+        if not resultado.data:
+            raise RuntimeError(
+                "Não foi possível confirmar a ativação do usuário."
+            )
 
         flash(
             "Usuário cadastrado. Convite enviado por e-mail.",
             "success"
         )
 
-    except Exception:
-        # Impede acesso se o cadastro ficou incompleto.
-        if admin is not None and novo_usuario_id:
-            try:
-                admin.table("profiles").update({
-                    "ativo": False,
-                    "role": "consulta",
-                }).eq("id", novo_usuario_id).execute()
-            except Exception:
-                pass
 
-            try:
-                admin.auth.admin.delete_user(
-                    novo_usuario_id
-                )
-            except Exception:
-                pass
+    except Exception:
+        # Não modificar automaticamente contas existentes.
+        # Se o convite criou uma conta nova e alguma etapa
+        # falhou, o administrador deverá revisar o cadastro.
 
         flash(
             "Não foi possível concluir o cadastro. "
-            "Confira o Supabase Auth antes de tentar novamente.",
-            "error"
+            "Verifique se o e-mail já está cadastrado "
+            "e consulte os usuários no Supabase Auth.",
+            "error",
         )
 
     return redirect(destino)
+
 
 
 # ============================================================
@@ -2171,9 +2295,9 @@ def criar_usuario():
 
 @bp.route("/auditoria")
 def auditoria():
-    guard = require_login()
+    guard = require_permission("auditoria_visualizar")
 
-    if guard:
+    if guard is not None:
         return guard
 
     try:
@@ -2233,10 +2357,24 @@ def exportar_excel(module):
 
     try:
         c = client()
-        profile = current_profile(c) or {}
-        if not profile.get("ativo"):
-            session.clear()
-            return redirect(url_for("main.login"))
+        profile = current_profile(c)
+
+    except Exception:
+        abort(
+            503,
+            description="Não foi possível verificar suas permissões."
+        )
+
+    if not profile or not profile.get("ativo"):
+        abort(403)
+
+    if profile.get("role") == "cliente":
+        abort(
+            403,
+            description="Clientes não podem exportar dados administrativos."
+        )
+
+    try:
         output, filename = build_export(c, profile.get("role"), module)
         return send_file(
             output,

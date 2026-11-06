@@ -99,7 +99,7 @@ def estabelecimentos():
         rows = (
             c.table("organizations")
             .select(
-                "id,nome,tipo,cnpj,telefone,endereco,ativo"
+                "id,nome,tipo,cnpj,telefone,endereco,ativo,created_at"
             )
             .order("nome")
             .execute()

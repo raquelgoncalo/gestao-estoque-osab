@@ -20,6 +20,8 @@ PERMISSIONS = {
         "relatorios_visualizar",
         "estabelecimentos_visualizar", "estabelecimentos_gerenciar",
         "usuarios_vincular",
+        "compras_visualizar",
+        "auditoria_visualizar",
     },
     "estoque": {
         "produtos_visualizar",
