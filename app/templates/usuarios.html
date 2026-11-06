@@ -184,6 +184,7 @@
             <th>Perfil</th>
             <th>Ativo</th>
             <th>Criado em</th>
+            <th>Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -197,11 +198,62 @@
             <td>{{u.nome or '—'}}</td>
             <td><span class="role-badge">{{u.role}}</span></td>
             <td>{{'Sim' if u.ativo else 'Não'}}</td>
-            <td>{{u.created_at}}</td>
+            <td>
+              {% if u.created_at %}
+              <time
+                class="data-criacao"
+                datetime="{{ u.created_at }}"
+                data-data-br="{{ u.created_at }}"
+              >
+                {{ u.created_at }}
+              </time>
+              {% else %}
+              <span>—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if u.id|string != session.get('user_id')|string %}
+
+              <form
+                method="POST"
+                action="{{ url_for('main.alterar_status_usuario', user_id=u.id) }}"
+                class="form-status-usuario"
+                data-usuario="{{ u.nome or 'Usuário' }}"
+                data-acao="{{ 'desativar' if u.ativo else 'ativar' }}"
+              >
+                <input
+                  type="hidden"
+                  name="csrf_token"
+                  value="{{ csrf_token() }}"
+                />
+
+                {% if u.ativo %}
+                <button
+                  type="submit"
+                  class="ghost"
+                >
+                  Desativar
+                </button>
+                {% else %}
+                <button
+                  type="submit"
+                  class="primary"
+                >
+                  Ativar
+                </button>
+                {% endif %}
+              </form>
+
+              {% else %}
+              <span class="role-badge">Sua conta</span>
+              {% endif %}
+            </td>
           </tr>
+
           {% endfor %}
           <tr data-no-results hidden>
-            <td colspan="4" class="empty">
+            <td colspan="5" class="empty">
               Nenhum usuário corresponde aos filtros.
             </td>
           </tr>
@@ -210,4 +262,5 @@
     </div>
   </section>
 </main>
+<script src="{{ url_for('static', filename='js/usuarios.js') }}" defer></script>
 {% endblock %}

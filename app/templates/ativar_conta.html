@@ -1,0 +1,51 @@
+{% extends "base.html" %} {% block title %}Ativar conta | OSAB{% endblock %} {%
+block body %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/ativar-conta.css') }}"
+/>
+<main class="container">
+  <section class="panel form-panel" style="max-width: 480px; margin: 60px auto">
+    <span class="eyebrow">PRIMEIRO ACESSO</span>
+    <h1>Ativar minha conta</h1>
+
+    <p>Defina uma senha para acessar o OSAB.</p>
+
+    {% include "_flash.html" %}
+
+    <form id="formAtivacao" class="form-ativacao">
+      <input
+        type="hidden"
+        id="csrfToken"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+      />
+      <label for="novaSenha"> Nova senha * </label>
+      <input
+        type="password"
+        id="novaSenha"
+        minlength="12"
+        autocomplete="new-password"
+        required
+      />
+
+      <label for="confirmarSenha"> Confirmar senha * </label>
+      <input
+        type="password"
+        id="confirmarSenha"
+        minlength="12"
+        autocomplete="new-password"
+        required
+      />
+
+      <button class="primary" type="submit">Ativar conta</button>
+    </form>
+
+    <p id="mensagemAtivacao" role="status"></p>
+  </section>
+</main>
+<script
+  src="{{ url_for('static', filename='js/ativar-conta.js') }}"
+  defer
+></script>
+{% endblock %}

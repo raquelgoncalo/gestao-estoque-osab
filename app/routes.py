@@ -1,3 +1,4 @@
+from werkzeug.exceptions import HTTPException
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -24,6 +25,8 @@ from .supabase_client import (
     get_authenticated_supabase,
     get_supabase,
 )
+
+import os
 
 
 bp = Blueprint("main", __name__)
@@ -67,6 +70,22 @@ def dec(value, allow_zero=True):
 
 def require_login():
     if not signed_in():
+        return redirect(url_for("main.login"))
+
+    try:
+        perfil = current_profile(client())
+    except Exception:
+        abort(
+            503,
+            description="Não foi possível verificar sua autorização."
+        )
+
+    if not perfil or not perfil.get("ativo"):
+        session.clear()
+        flash(
+            "Sua conta está inativa ou não possui acesso autorizado.",
+            "error"
+        )
         return redirect(url_for("main.login"))
 
     return None
@@ -258,6 +277,106 @@ def login():
             )
 
     return render_template("login.html")
+
+# ============================================================
+# PAGINA DE ATIVACAO DE CONTA
+# ============================================================
+
+@bp.route("/ativar-conta", methods=["GET"])
+def ativar_conta():
+    return render_template("ativar_conta.html")
+
+@bp.route("/ativar-conta/concluir", methods=["POST"])
+@limiter.limit("5 per minute")
+def concluir_ativacao():
+    dados = request.get_json(silent=True) or {}
+
+    access_token = dados.get("access_token")
+    refresh_token = dados.get("refresh_token")
+    senha = dados.get("senha")
+    confirmar = dados.get("confirmar_senha")
+
+    if not all([
+        access_token,
+        refresh_token,
+        senha,
+        confirmar,
+    ]):
+        return {
+            "erro": "Dados de ativação incompletos."
+        }, 400
+
+    if senha != confirmar:
+        return {
+            "erro": "As senhas não coincidem."
+        }, 400
+
+    if len(senha) < 12:
+        return {
+            "erro": "A senha precisa ter pelo menos 12 caracteres."
+        }, 400
+
+    try:
+        # Cliente Supabase exclusivo desta operação.
+        # Não utiliza a chave administrativa.
+        supabase = get_supabase()
+
+        autenticacao = supabase.auth.set_session(
+            access_token,
+            refresh_token,
+        )
+
+        if not autenticacao.user:
+            return {
+                "erro": "Convite inválido ou expirado."
+            }, 401
+
+        # Confirma a identidade usando a sessão autenticada.
+        usuario_validado = supabase.auth.get_user()
+
+        if (
+            not usuario_validado
+            or not usuario_validado.user
+            or usuario_validado.user.id != autenticacao.user.id
+        ):
+            return {
+                "erro": "Não foi possível validar a identidade."
+            }, 401
+
+        usuario_id = str(usuario_validado.user.id)
+
+        perfil = (
+            supabase.table("profiles")
+            .select("id,ativo")
+            .eq("id", usuario_id)
+            .limit(1)
+            .execute()
+            .data
+            or []
+        )
+
+        if not perfil or not perfil[0]["ativo"]:
+            return {
+                "erro": "Conta ainda não autorizada pelo administrador."
+            }, 403
+
+        supabase.auth.update_user({
+            "password": senha
+        })
+
+        return {
+            "sucesso": True,
+            "mensagem": "Senha definida com sucesso.",
+            "redirecionar": url_for("main.login"),
+        }, 200
+
+    except Exception:
+        return {
+            "erro": (
+                "Não foi possível ativar a conta. "
+                "Verifique o convite ou solicite um novo."
+            )
+        }, 400
 
 
 # ============================================================
@@ -2227,7 +2346,10 @@ def criar_usuario():
 
         # Cria a conta e envia um convite por e-mail.
         convite = admin.auth.admin.invite_user_by_email(
-            email
+            email,
+            options={
+                "redirect_to": f"{os.environ['APP_URL'].rstrip('/')}/ativar-conta"
+            }
         )
 
         if not convite.user:
@@ -2288,6 +2410,110 @@ def criar_usuario():
     return redirect(destino)
 
 
+# ============================================================
+# ATIVAR / DESATIVAR USUARIO
+# ============================================================
+
+@bp.route("/usuarios/<uuid:user_id>/status", methods=["POST"])
+def alterar_status_usuario(user_id):
+    guard = require_permission("usuarios_gerenciar")
+
+    if guard is not None:
+        return guard
+
+    destino = url_for("main.usuarios")
+
+    try:
+        c = client()
+        perfil_admin = current_profile(c)
+
+        if (
+            not perfil_admin
+            or not perfil_admin.get("ativo")
+            or perfil_admin.get("role") != "admin"
+        ):
+            abort(403)
+
+        admin_id = str(session.get("user_id", ""))
+
+        # Impede que o administrador desative a própria conta.
+        if str(user_id) == admin_id:
+            flash(
+                "Você não pode alterar o status da sua própria conta.",
+                "error"
+            )
+            return redirect(destino)
+
+        admin = get_admin_supabase()
+
+        # Consulta o usuário que será alterado.
+        resposta = (
+            admin.table("profiles")
+            .select("id,nome,role,ativo")
+            .eq("id", str(user_id))
+            .limit(1)
+            .execute()
+        )
+
+        usuarios = resposta.data or []
+
+        if not usuarios:
+            abort(404)
+
+        usuario = usuarios[0]
+        novo_status = not usuario["ativo"]
+
+        # Impede desativar o último administrador ativo.
+        if usuario["role"] == "admin" and not novo_status:
+            ativos = (
+                admin.table("profiles")
+                .select("id")
+                .eq("role", "admin")
+                .eq("ativo", True)
+                .execute()
+                .data
+                or []
+            )
+
+            if len(ativos) <= 1:
+                flash(
+                    "O sistema precisa ter pelo menos um administrador ativo.",
+                    "error"
+                )
+                return redirect(destino)
+
+        resultado = (
+            admin.table("profiles")
+            .update({"ativo": novo_status})
+            .eq("id", str(user_id))
+            .eq("ativo", usuario["ativo"])
+            .execute()
+        )
+
+        if not resultado.data:
+            flash(
+                "O status foi alterado por outra operação. Atualize a página.",
+                "error"
+            )
+            return redirect(destino)
+
+        flash(
+            "Usuário ativado com sucesso."
+            if novo_status
+            else "Usuário desativado com sucesso.",
+            "success"
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        flash(
+            "Não foi possível alterar o status do usuário.",
+            "error"
+        )
+
+    return redirect(destino)
 
 # ============================================================
 # AUDITORIA

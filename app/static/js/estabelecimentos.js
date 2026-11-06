@@ -113,3 +113,31 @@
   });
   apply();
 })();
+
+document.querySelectorAll("[data-data-br]").forEach((elemento) => {
+  const data = new Date(elemento.dataset.dataBr);
+
+  if (Number.isNaN(data.getTime())) return;
+
+  const formatoData = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "America/Fortaleza",
+  });
+
+  const formatoHora = new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "America/Fortaleza",
+  });
+
+  const dia = document.createElement("strong");
+  dia.textContent = formatoData.format(data);
+
+  const hora = document.createElement("small");
+  hora.textContent = formatoHora.format(data);
+
+  elemento.replaceChildren(dia, hora);
+});

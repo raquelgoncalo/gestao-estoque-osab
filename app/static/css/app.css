@@ -1230,3 +1230,22 @@ select {
 .brand-logo { width: 42px; height: 42px; object-fit: contain; display: block; }
 .login-logo { width: 82px; height: 82px; object-fit: contain; display: block; }
 @media (max-width: 620px) { .brand-logo { width: 36px; height: 36px; } }
+
+/* Data de criação dos usuários */
+
+.data-criacao {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.data-criacao strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.data-criacao small {
+  font-size: 11px;
+  color: #777;
+}

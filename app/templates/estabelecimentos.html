@@ -207,7 +207,17 @@
             <td>{{ item.telefone or '—' }}</td>
             <td>{{ item.endereco or '—' }}</td>
             <td>
-              {{ (item.created_at or '')[:10] if item.created_at else '—' }}
+              {% if item.created_at %}
+              <time
+                class="data-criacao"
+                datetime="{{ item.created_at }}"
+                data-data-br="{{ item.created_at }}"
+              >
+                {{ item.created_at }}
+              </time>
+              {% else %}
+              <span>—</span>
+              {% endif %}
             </td>
             <td>
               <span class="status {{ 'ok' if item.ativo else 'inactive' }}"

@@ -1,0 +1,33 @@
+.form-ativacao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.form-ativacao label {
+  font-weight: 600;
+  margin-bottom: -8px;
+}
+
+.form-ativacao input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid #dedbd5;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.form-ativacao button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+}
+
+.form-ativacao input:focus {
+  outline: 2px solid #8b684e;
+  outline-offset: 2px;
+}
