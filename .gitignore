@@ -45,3 +45,7 @@ uploads/
 *.bak
 *.swp
 ~$*
+
+# Build do frontend
+/dist-frontend/
+/node_modules/

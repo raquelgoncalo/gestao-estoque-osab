@@ -1,0 +1,10 @@
+{
+  "name": "osab-gestao-estoque",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node scripts/build-frontend.mjs"
+  }
+}
