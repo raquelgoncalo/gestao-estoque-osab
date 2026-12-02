@@ -25,4 +25,15 @@ GRANT USAGE ON SCHEMA osab_private TO osab_session_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE
   ON TABLE osab_private.web_sessions TO osab_session_runtime;
 
+ALTER TABLE osab_private.web_sessions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS osab_session_runtime_access
+  ON osab_private.web_sessions;
+
+CREATE POLICY osab_session_runtime_access
+  ON osab_private.web_sessions
+  FOR ALL
+  TO osab_session_runtime
+  USING (true)
+  WITH CHECK (true);
 COMMIT;
