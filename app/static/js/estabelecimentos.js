@@ -14,7 +14,7 @@
   const clean = (v) => (v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const records = rows.map((tr) => ({
     tr,
-    date: tr.dataset.date || "",
+    date: (tr.dataset.date || "").slice(0, 10),
     tipo: tr.dataset.tipo || "",
     active: tr.dataset.active || "",
     text: clean(tr.innerText || tr.textContent),

@@ -1,1 +1,59 @@
-{% extends 'base.html' %}{% block body %}{% include '_header.html' %}<main class="container narrow">{% include '_flash.html' %}<div class="title"><div><span class="eyebrow">PRODUTOS</span><h1>Editar produto</h1><p>O estoque inicial não é alterado aqui; correções devem ficar no histórico de movimentações.</p></div></div><section class="panel"><form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Nome *<input name="nome" maxlength="200" value="{{ produto.nome }}" required></label><label>Código<input name="codigo" maxlength="100" value="{{ produto.codigo or '' }}"></label><label>Família<input name="familia" maxlength="100" value="{{ produto.familia or '' }}"></label><label>Unidade *<input name="unidade" maxlength="20" value="{{ produto.unidade }}" required></label><label class="wide">Descrição<input name="descricao" maxlength="500" value="{{ produto.descricao or '' }}"></label><label>Estoque mínimo<input type="number" name="estoque_minimo" min="0" step="0.001" value="{{ produto.estoque_minimo }}" required></label><div class="wide form-actions"><button class="primary" type="submit">Salvar alterações</button><a class="secondary" href="{{ url_for('main.produtos') }}">Cancelar</a></div></form></section></main>{% endblock %}
+{% extends 'base.html' %}{% block body %}{% include '_header.html' %}
+<main class="container narrow">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">PRODUTOS</span>
+      <h1>Editar produto</h1>
+      <p>
+        O estoque inicial não é alterado aqui; correções devem ficar no
+        histórico de movimentações.
+      </p>
+    </div>
+  </div>
+  <section class="panel">
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /><label
+        >Nome *<input
+          name="nome"
+          maxlength="200"
+          value="{{ produto.nome }}"
+          required /></label
+      ><label
+        >Código<input
+          name="codigo"
+          maxlength="100"
+          value="{{ produto.codigo or '' }}" /></label
+      ><label
+        >Família<input
+          name="familia"
+          maxlength="100"
+          value="{{ produto.familia or '' }}" /></label
+      ><label
+        >Unidade *<input
+          name="unidade"
+          maxlength="20"
+          value="{{ produto.unidade }}"
+          required /></label
+      ><label class="wide"
+        >Descrição<input
+          name="descricao"
+          maxlength="500"
+          value="{{ produto.descricao or '' }}" /></label
+      ><label
+        >Estoque mínimo<input
+          type="number"
+          name="estoque_minimo"
+          min="0"
+          step="0.001"
+          value="{{ produto.estoque_minimo }}"
+          required
+      /></label>
+      <div class="wide form-actions">
+        <button class="primary" type="submit">Salvar alterações</button
+        ><a class="secondary" href="{{ url_for('main.produtos') }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}

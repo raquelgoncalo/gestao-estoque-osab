@@ -15,7 +15,7 @@
   </a>
   <div class="top-actions">
     <a class="ghost-link" href="{{ url_for('main.index') }}"> Painel </a>
-    {% if request.endpoint in export_map %}
+    {% if not node_dashboard and not hide_export and request.endpoint in export_map %}
     <a
       class="ghost-link export-link"
       href="{{ url_for('main.exportar_excel', module=export_map[request.endpoint]) }}"

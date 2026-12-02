@@ -113,11 +113,18 @@
         ><span>Mês</span
         ><select id="est-mes">
           <option value="all">Todos</option>
-          {% for mes, nome in
-          [(1,'Janeiro'),(2,'Fevereiro'),(3,'Março'),(4,'Abril'),(5,'Maio'),(6,'Junho'),(7,'Julho'),(8,'Agosto'),(9,'Setembro'),(10,'Outubro'),(11,'Novembro'),(12,'Dezembro')]
-          %}
-          <option value="{{ '%02d'|format(mes) }}">{{ nome }}</option>
-          {% endfor %}
+          <option value="01">Janeiro</option>
+          <option value="02">Fevereiro</option>
+          <option value="03">Março</option>
+          <option value="04">Abril</option>
+          <option value="05">Maio</option>
+          <option value="06">Junho</option>
+          <option value="07">Julho</option>
+          <option value="08">Agosto</option>
+          <option value="09">Setembro</option>
+          <option value="10">Outubro</option>
+          <option value="11">Novembro</option>
+          <option value="12">Dezembro</option>
         </select></label
       >
       <label class="filter-field"
@@ -196,7 +203,7 @@
             class="est-registro{% if not item.ativo %} row-inactive{% endif %}"
             data-tipo="{{ item.tipo|e }}"
             data-active="{{ '1' if item.ativo else '0' }}"
-            data-date="{{ (item.created_at or '')[:10]|e }}"
+            data-date="{{ item.created_at or '' }}"
           >
             <td><b>{{ item.nome }}</b></td>
             <td>

@@ -1,1 +1,113 @@
-{% extends 'base.html' %}{% block title %}Fornecedores{% endblock %}{% block body %}{% include '_header.html' %}<main class="container" data-analytics-page data-chart-metric="count">{% include '_flash.html' %}<div class="title"><div><span class="eyebrow">FORNECEDORES</span><h1>Fornecedores</h1><p>Cadastro e consulta de parceiros comerciais.</p></div></div><section class="panel form-panel"><h2>Novo fornecedor</h2><form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><label>Nome *<input name="nome" required></label><label>CNPJ<input name="cnpj"></label><label>Contato<input name="contato"></label><label>Endereço<input name="endereco"></label><div class="wide"><button class="primary" type="submit">Cadastrar fornecedor</button></div></form></section><section class="panel analytics-panel"><div class="analytics-head"><div><span class="eyebrow">FILTROS E AGRUPAMENTOS</span><h2>Explorar dados</h2><p>Todos os filtros atualizam tabela, indicadores e gráfico.</p></div><button type="button" class="clear-filters" data-clear-filters>Limpar filtros</button></div><div class="filter-grid"><label class="filter-field filter-search"><span>Pesquisar</span><input type="search" data-search placeholder="Pesquisar nesta tela"></label><label class="filter-field"><span>Status</span><select data-filter="active"><option value="all">Todos</option><option value="1">Ativos</option><option value="0">Inativos</option></select></label></div><p class="filter-summary" data-filter-summary></p></section><section class="analytics-kpis"><article class="analytics-kpi"><span>Fornecedores</span><strong data-kpi="count">0</strong></article><article class="analytics-kpi"><span>Ativos</span><strong data-kpi="active">0</strong></article><article class="analytics-kpi"><span>Inativos</span><strong data-kpi="inactive">0</strong></article></section><section class="panel chart-panel"><div class="chart-toolbar"><div><span class="eyebrow">GRÁFICO</span><h2>Fornecedores por status</h2></div><label class="filter-field"><span>Agrupar por</span><select data-group-by><option value="active">Status</option></select></label></div><div class="dynamic-chart" data-dynamic-chart></div></section><section class="panel"><div class="responsive-table"><table><thead><tr><th>Nome</th><th>CNPJ</th><th>Contato</th><th>Endereço</th><th>Status</th></tr></thead><tbody>{% for f in fornecedores %}<tr class="js-data-row{% if not f.ativo %} row-inactive{% endif %}" data-active="{{'1' if f.ativo else '0'}}"><td><b>{{f.nome}}</b></td><td>{{f.cnpj or '—'}}</td><td>{{f.contato or '—'}}</td><td>{{f.endereco or '—'}}</td><td>{{'Ativo' if f.ativo else 'Inativo'}}</td></tr>{% endfor %}<tr data-no-results hidden><td colspan="5" class="empty">Nenhum fornecedor corresponde aos filtros.</td></tr></tbody></table></div></section></main>{% endblock %}
+{% extends 'base.html' %}{% block title %}Fornecedores{% endblock %}{% block
+body %}{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="count">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">FORNECEDORES</span>
+      <h1>Fornecedores</h1>
+      <p>Cadastro e consulta de parceiros comerciais.</p>
+    </div>
+  </div>
+  {% if canManageSuppliers is not defined or canManageSuppliers %}<section class="panel form-panel">
+    <h2>Novo fornecedor</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}" /><label
+        >Nome *<input name="nome" required /></label
+      ><label>CNPJ<input name="cnpj" /></label
+      ><label>Contato<input name="contato" /></label
+      ><label>Endereço<input name="endereco" /></label>
+      <div class="wide">
+        <button class="primary" type="submit">Cadastrar fornecedor</button>
+      </div>
+    </form></section>{% endif %}<section class="panel analytics-panel">
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Todos os filtros atualizam tabela, indicadores e gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" data-clear-filters>
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          type="search"
+          data-search
+          placeholder="Pesquisar nesta tela" /></label
+      ><label class="filter-field"
+        ><span>Status</span
+        ><select data-filter="active">
+          <option value="all">Todos</option>
+          <option value="1">Ativos</option>
+          <option value="0">Inativos</option>
+        </select></label
+      >
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Fornecedores</span><strong data-kpi="count">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Ativos</span><strong data-kpi="active">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Inativos</span><strong data-kpi="inactive">0</strong>
+    </article>
+  </section>
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Fornecedores por status</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span
+        ><select data-group-by>
+          <option value="active">Status</option>
+        </select></label
+      >
+    </div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+  <section class="panel">
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>CNPJ</th>
+            <th>Contato</th>
+            <th>Endereço</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in fornecedores %}
+          <tr
+            class="js-data-row{% if not f.ativo %} row-inactive{% endif %}"
+            data-active="{{'1' if f.ativo else '0'}}"
+          >
+            <td><b>{{f.nome}}</b></td>
+            <td>{{f.cnpj or '—'}}</td>
+            <td>{{f.contato or '—'}}</td>
+            <td>{{f.endereco or '—'}}</td>
+            <td>{{'Ativo' if f.ativo else 'Inativo'}}</td>
+          </tr>
+          {% endfor %}
+          <tr data-no-results hidden>
+            <td colspan="5" class="empty">
+              Nenhum fornecedor corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

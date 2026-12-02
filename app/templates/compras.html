@@ -1,1 +1,184 @@
-{% extends 'base.html' %}{% block title %}Controle NF{% endblock %}{% block body %}{% include '_header.html' %}<main class="container" data-analytics-page data-chart-metric="value">{% include '_flash.html' %}<div class="title"><div><span class="eyebrow">CONTROLE NF</span><h1>Notas e pagamentos</h1><p>Documentos, vencimentos, envio ao financeiro e situação de pagamento.</p></div></div><section class="panel form-panel"><h2>Novo documento</h2><form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><label>Nº de nota<input name="numero"></label><label>Nº pedido<input name="pedido"></label><label>Fornecedor<select name="supplier_id"><option value="">Selecione</option>{% for f in fornecedores %}<option value="{{f.id}}">{{f.nome}}</option>{% endfor %}</select></label><label>CNPJ<input name="cnpj"></label><label>Nº romaneio<input name="romaneio"></label><label>Família<input name="familia"></label><label>Valor<input type="number" name="valor" min="0" step="0.01"></label><label>Emissão<input type="date" name="emissao"></label><label>Recebimento<input type="date" name="recebimento"></label><label>Vencimento<input type="date" name="vencimento"></label><label>Envio para financeiro<input type="date" name="enviado_financeiro"></label><label>Status documento<input name="status_documento"></label><label>Status pagamento<input name="status_pagamento"></label><label class="wide">Descrição<input name="descricao"></label><div class="wide"><button class="primary" type="submit">Cadastrar documento</button></div></form></section><section class="panel analytics-panel"><div class="analytics-head"><div><span class="eyebrow">FILTROS E AGRUPAMENTOS</span><h2>Explorar dados</h2><p>Todos os filtros atualizam tabela, indicadores e gráfico.</p></div><button type="button" class="clear-filters" data-clear-filters>Limpar filtros</button></div><div class="filter-grid"><label class="filter-field filter-search"><span>Pesquisar</span><input type="search" data-search placeholder="Pesquisar nesta tela"></label><label class="filter-field"><span>Ano</span><select data-filter="year"><option value="all">Todos</option></select></label><label class="filter-field"><span>Família</span><select data-filter="family" data-options-from="family"><option value="all">Todos</option></select></label><label class="filter-field"><span>Fornecedor</span><select data-filter="supplier" data-options-from="supplier"><option value="all">Todos</option></select></label><label class="filter-field"><span>Status documento</span><select data-filter="document" data-options-from="document"><option value="all">Todos</option></select></label><label class="filter-field"><span>Status pagamento</span><select data-filter="payment" data-options-from="payment"><option value="all">Todos</option></select></label></div><p class="filter-summary" data-filter-summary></p></section><section class="analytics-kpis"><article class="analytics-kpi"><span>Documentos</span><strong data-kpi="count">0</strong></article><article class="analytics-kpi"><span>Valor filtrado</span><strong data-kpi="value">0</strong></article><article class="analytics-kpi"><span>Em dia/pagos</span><strong data-kpi="paid">0</strong></article><article class="analytics-kpi"><span>Atrasados</span><strong data-kpi="overdue">0</strong></article></section><section class="panel chart-panel"><div class="chart-toolbar"><div><span class="eyebrow">GRÁFICO</span><h2>Valor das notas por agrupamento</h2></div><label class="filter-field"><span>Agrupar por</span><select data-group-by><option value="month">Mês de emissão</option><option value="supplier">Fornecedor</option><option value="family">Família</option><option value="payment">Status pagamento</option><option value="document">Status documento</option></select></label></div><div class="dynamic-chart" data-dynamic-chart></div></section><section class="panel"><div class="responsive-table"><table><thead><tr><th>Nº Nota</th><th>Nº Pedido</th><th>Fornecedor</th><th>Família</th><th>Emissão</th><th>Recebimento</th><th>Vencimento</th><th>Envio Financeiro</th><th>Valor</th><th>Status Documento</th><th>Status Pagamento</th></tr></thead><tbody>{% for n in compras %}<tr class="js-data-row" data-date="{{n.emissao or n.vencimento or ''}}" data-family="{{n.familia or 'Sem família'}}" data-supplier="{{n.suppliers.nome if n.suppliers else 'Sem fornecedor'}}" data-document="{{n.status_documento or 'Sem status'}}" data-payment="{{n.status_pagamento or 'Sem status'}}" data-value="{{n.valor|float if n.valor is not none else 0}}"><td>{{n.numero or '—'}}</td><td>{{n.pedido or '—'}}</td><td>{{n.suppliers.nome if n.suppliers else '—'}}</td><td>{{n.familia or '—'}}</td><td>{{n.emissao or '—'}}</td><td>{{n.recebimento or '—'}}</td><td>{{n.vencimento or '—'}}</td><td>{{n.enviado_financeiro or '—'}}</td><td class="money" data-money="{{n.valor|float if n.valor is not none else 0}}">{{n.valor or '—'}}</td><td>{{n.status_documento or '—'}}</td><td>{{n.status_pagamento or '—'}}</td></tr>{% endfor %}<tr data-no-results hidden><td colspan="11" class="empty">Nenhum documento corresponde aos filtros.</td></tr></tbody></table></div></section></main>{% endblock %}
+{% extends 'base.html' %}{% block title %}Controle NF{% endblock %}{% block body
+%}{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="value">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">CONTROLE NF</span>
+      <h1>Notas e pagamentos</h1>
+      <p>
+        Documentos, vencimentos, envio ao financeiro e situação de pagamento.
+      </p>
+    </div>
+  </div>
+  <section class="panel form-panel">
+    <h2>Novo documento</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}" /><label
+        >Nº de nota<input name="numero" /></label
+      ><label>Nº pedido<input name="pedido" /></label
+      ><label
+        >Fornecedor<select name="supplier_id">
+          <option value="">Selecione</option>
+          {% for f in fornecedores %}
+          <option value="{{f.id}}">{{f.nome}}</option>
+          {% endfor %}
+        </select></label
+      ><label>CNPJ<input name="cnpj" /></label
+      ><label>Nº romaneio<input name="romaneio" /></label
+      ><label>Família<input name="familia" /></label
+      ><label
+        >Valor<input type="number" name="valor" min="0" step="0.01" /></label
+      ><label>Emissão<input type="date" name="emissao" /></label
+      ><label>Recebimento<input type="date" name="recebimento" /></label
+      ><label>Vencimento<input type="date" name="vencimento" /></label
+      ><label
+        >Envio para financeiro<input
+          type="date"
+          name="enviado_financeiro" /></label
+      ><label>Status documento<input name="status_documento" /></label
+      ><label>Status pagamento<input name="status_pagamento" /></label
+      ><label class="wide">Descrição<input name="descricao" /></label>
+      <div class="wide">
+        <button class="primary" type="submit">Cadastrar documento</button>
+      </div>
+    </form>
+  </section>
+  <section class="panel analytics-panel">
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Todos os filtros atualizam tabela, indicadores e gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" data-clear-filters>
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          type="search"
+          data-search
+          placeholder="Pesquisar nesta tela" /></label
+      ><label class="filter-field"
+        ><span>Ano</span
+        ><select data-filter="year">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Família</span
+        ><select data-filter="family" data-options-from="family">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Fornecedor</span
+        ><select data-filter="supplier" data-options-from="supplier">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Status documento</span
+        ><select data-filter="document" data-options-from="document">
+          <option value="all">Todos</option>
+        </select></label
+      ><label class="filter-field"
+        ><span>Status pagamento</span
+        ><select data-filter="payment" data-options-from="payment">
+          <option value="all">Todos</option>
+        </select></label
+      >
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Documentos</span><strong data-kpi="count">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Valor filtrado</span><strong data-kpi="value">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Em dia/pagos</span><strong data-kpi="paid">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Atrasados</span><strong data-kpi="overdue">0</strong>
+    </article>
+  </section>
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Valor das notas por agrupamento</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span
+        ><select data-group-by>
+          <option value="month">Mês de emissão</option>
+          <option value="supplier">Fornecedor</option>
+          <option value="family">Família</option>
+          <option value="payment">Status pagamento</option>
+          <option value="document">Status documento</option>
+        </select></label
+      >
+    </div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+  <section class="panel">
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Nº Nota</th>
+            <th>Nº Pedido</th>
+            <th>Fornecedor</th>
+            <th>Família</th>
+            <th>Emissão</th>
+            <th>Recebimento</th>
+            <th>Vencimento</th>
+            <th>Envio Financeiro</th>
+            <th>Valor</th>
+            <th>Status Documento</th>
+            <th>Status Pagamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in compras %}
+          <tr
+            class="js-data-row"
+            data-date="{{n.emissao or n.vencimento or ''}}"
+            data-family="{{n.familia or 'Sem família'}}"
+            data-supplier="{{n.suppliers.nome if n.suppliers else 'Sem fornecedor'}}"
+            data-document="{{n.status_documento or 'Sem status'}}"
+            data-payment="{{n.status_pagamento or 'Sem status'}}"
+            data-value="{{n.valor|float if n.valor is not none else 0}}"
+          >
+            <td>{{n.numero or '—'}}</td>
+            <td>{{n.pedido or '—'}}</td>
+            <td>{{n.suppliers.nome if n.suppliers else '—'}}</td>
+            <td>{{n.familia or '—'}}</td>
+            <td>{{n.emissao or '—'}}</td>
+            <td>{{n.recebimento or '—'}}</td>
+            <td>{{n.vencimento or '—'}}</td>
+            <td>{{n.enviado_financeiro or '—'}}</td>
+            <td
+              class="money"
+              data-money="{{n.valor|float if n.valor is not none else 0}}"
+            >
+              {{n.valor or '—'}}
+            </td>
+            <td>{{n.status_documento or '—'}}</td>
+            <td>{{n.status_pagamento or '—'}}</td>
+          </tr>
+          {% endfor %}
+          <tr data-no-results hidden>
+            <td colspan="11" class="empty">
+              Nenhum documento corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -1,1 +1,36 @@
-{% extends 'base.html' %}{% block title %}Acesso seguro | OSAB{% endblock %}{% block body %}<main class="login-shell"><section class="login-card"><div class="login-brand"><img class="login-logo" src="{{ url_for('static', filename='img/logo-osab.png') }}" alt="OSAB"><div><b>OSAB</b><small>Gestão de Estoque</small></div></div><h1>Acesso seguro</h1><p>Entre com sua conta autorizada.</p>{% include '_flash.html' %}<form method="post" class="form-grid one"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>E-mail<input type="email" name="email" autocomplete="username" required></label><label>Senha<input type="password" name="password" autocomplete="current-password" required></label><button class="primary" type="submit">Entrar</button></form><p class="security-note">Ambiente restrito. O acesso e as operações são controlados por permissões.</p></section></main>{% endblock %}
+{% extends 'base.html' %}{% block title %}Acesso seguro | OSAB{% endblock %}{%
+block body %}
+<main class="login-shell">
+  <section class="login-card">
+    <div class="login-brand">
+      <img
+        class="login-logo"
+        src="{{ url_for('static', filename='img/logo-osab.png') }}"
+        alt="OSAB"
+      />
+      <div><b>OSAB</b><small>Gestão de Estoque</small></div>
+    </div>
+    <h1>Acesso seguro</h1>
+    <p>Entre com sua conta autorizada.</p>
+    {% include '_flash.html' %}
+    <form method="post" class="form-grid one">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /><label
+        >E-mail<input
+          type="email"
+          name="email"
+          autocomplete="username"
+          required /></label
+      ><label
+        >Senha<input
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          required /></label
+      ><button class="primary" type="submit">Entrar</button>
+    </form>
+    <p class="security-note">
+      Ambiente restrito. O acesso e as operações são controlados por permissões.
+    </p>
+  </section>
+</main>
+{% endblock %}

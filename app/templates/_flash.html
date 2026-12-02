@@ -1,1 +1,1 @@
-{% with msgs=get_flashed_messages(with_categories=true) %}{% for c,m in msgs %}<div class="alert {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+{% for c,m in get_flashed_messages(with_categories=true) %}<div class="alert {{ c }}">{{ m }}</div>{% endfor %}

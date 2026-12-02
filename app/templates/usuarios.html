@@ -9,7 +9,7 @@
       <p>Visão dos perfis autorizados.</p>
     </div>
   </div>
-
+{% if not readOnlyUsers %}
   <!-- CADASTRO DE USUÁRIOS -->
   <section class="panel form-panel">
     <div class="title">
@@ -104,6 +104,7 @@
       atualizarFormulario();
     });
   </script>
+{% endif %}
 
   <section class="panel analytics-panel">
     <div class="analytics-head">
@@ -213,7 +214,13 @@
             </td>
 
             <td>
-              {% if u.id|string != session.get('user_id')|string %}
+              {% if readOnlyUsers %}
+                {% if u.id == currentUserId %}
+                <span class="role-badge">Sua conta</span>
+                {% else %}
+                <span>Somente consulta</span>
+                {% endif %}
+              {% elif u.id|string != session.get('user_id')|string %}
 
               <form
                 method="POST"
@@ -229,19 +236,9 @@
                 />
 
                 {% if u.ativo %}
-                <button
-                  type="submit"
-                  class="ghost"
-                >
-                  Desativar
-                </button>
+                <button type="submit" class="ghost">Desativar</button>
                 {% else %}
-                <button
-                  type="submit"
-                  class="primary"
-                >
-                  Ativar
-                </button>
+                <button type="submit" class="primary">Ativar</button>
                 {% endif %}
               </form>
 

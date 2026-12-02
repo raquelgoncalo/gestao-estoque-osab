@@ -1,4 +1,17 @@
 {% extends 'base.html' %} {% block title %}Painel{% endblock %} {% block body %}
+{% macro module_card(endpoint, title, description) %}
+  {% if not node_dashboard or module_available(endpoint) %}
+    <a href="{{ url_for(endpoint) }}">
+      {{ title }}
+      <span>{{ description }}</span>
+    </a>
+  {% else %}
+    <div class="module-pending">
+      {{ title }}
+      <span>{{ description }} · Em migração</span>
+    </div>
+  {% endif %}
+{% endmacro %}
 {% include '_header.html' %}
 <main class="container" data-analytics-page data-chart-metric="quantity">
   {% include '_flash.html' %}
@@ -120,99 +133,45 @@
     <div class="modules">
       {% if profile.role in ['admin', 'gestor'] %}
 
-      <a href="{{ url_for('main.produtos') }}">
-        Produtos
-        <span>Cadastro e gerenciamento</span>
-      </a>
+      {{ module_card("main.produtos", "Produtos", "Cadastro e gerenciamento") }}
 
-      <a href="{{ url_for('main.movimentacoes') }}">
-        Entradas e saídas
-        <span>Movimentações do almoxarifado</span>
-      </a>
+      {{ module_card("main.movimentacoes", "Entradas e saídas", "Movimentações do almoxarifado") }}
 
-      <a href="{{ url_for('main.inventario') }}">
-        Inventário
-        <span>Saldos e valores</span>
-      </a>
+      {{ module_card("main.inventario", "Inventário", "Saldos e valores") }}
 
-      <a href="{{ url_for('main.controle') }}">
-        Controle
-        <span>Reposição e fluxo mensal</span>
-      </a>
+      {{ module_card("main.controle", "Controle", "Reposição e fluxo mensal") }}
 
-      <a href="{{ url_for('main.compras') }}">
-        Controle NF
-        <span>Documentos e pagamentos</span>
-      </a>
+      {{ module_card("main.compras", "Controle NF", "Documentos e pagamentos") }}
 
-      <a href="{{ url_for('main.fornecedores') }}">
-        Fornecedores
-        <span>Parceiros comerciais</span>
-      </a>
+      {{ module_card("main.fornecedores", "Fornecedores", "Parceiros comerciais") }}
 
-      <a href="{{ url_for('main.relatorios') }}">
-        Panorama
-        <span>Relatórios e indicadores</span>
-      </a>
+      {{ module_card("main.relatorios", "Panorama", "Relatórios e indicadores") }}
 
-      <a href="{{ url_for('main.catalogo') }}">
-        Ficha de itens
-        <span>Uso, marcas e compras</span>
-      </a>
+      {{ module_card("main.catalogo", "Ficha de itens", "Uso, marcas e compras") }}
 
-      <a href="{{ url_for('main.historico_compras') }}">
-        Histórico de compras
-        <span>Preços e consumo</span>
-      </a>
+      {{ module_card("main.historico_compras", "Histórico de compras", "Preços e consumo") }}
 
-      <a href="{{ url_for('organizations.estabelecimentos') }}">
-        Estabelecimentos
-        <span>Lojas e funerárias</span>
-      </a>
+      {{ module_card("organizations.estabelecimentos", "Estabelecimentos", "Lojas e funerárias") }}
 
-      <a href="{{ url_for('main.usuarios') }}">
-        Usuários
-        <span>Perfis e permissões</span>
-      </a>
+      {{ module_card("main.usuarios", "Usuários", "Perfis e permissões") }}
 
-      <a href="{{ url_for('main.auditoria') }}">
-        Auditoria
-        <span>Rastreabilidade</span>
-      </a>
+      {{ module_card("main.auditoria", "Auditoria", "Rastreabilidade") }}
 
       {% elif profile.role == 'estoque' %}
 
-      <a href="{{ url_for('main.produtos') }}">
-        Produtos
-        <span>Consulta de produtos</span>
-      </a>
+      {{ module_card("main.produtos", "Produtos", "Consulta de produtos") }}
 
-      <a href="{{ url_for('main.movimentacoes') }}">
-        Entradas e saídas
-        <span>Registrar movimentações</span>
-      </a>
+      {{ module_card("main.movimentacoes", "Entradas e saídas", "Registrar movimentações") }}
 
-      <a href="{{ url_for('main.inventario') }}">
-        Inventário
-        <span>Consultar saldos</span>
-      </a>
+      {{ module_card("main.inventario", "Inventário", "Consultar saldos") }}
 
-      <a href="{{ url_for('main.controle') }}">
-        Controle
-        <span>Acompanhar estoque</span>
-      </a>
+      {{ module_card("main.controle", "Controle", "Acompanhar estoque") }}
 
-      <a href="{{ url_for('organizations.estabelecimentos') }}">
-        Estabelecimentos
-        <span>Consultar lojas e funerárias</span>
-      </a>
+      {{ module_card("organizations.estabelecimentos", "Estabelecimentos", "Consultar lojas e funerárias") }}
 
       {% elif profile.role == 'cliente' %}
 
-      <a href="{{ url_for('organizations.estabelecimentos') }}">
-        Meu estabelecimento
-        <span>Consultar os dados da minha loja</span>
-      </a>
+      {{ module_card("organizations.estabelecimentos", "Meu estabelecimento", "Consultar os dados da minha loja") }}
 
       {% else %}
 

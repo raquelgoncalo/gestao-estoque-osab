@@ -1,1 +1,169 @@
-{% extends 'base.html' %}{% block title %}Panorama{% endblock %}{% block body %}{% include '_header.html' %}<main class="container" data-analytics-page data-chart-metric="count">{% include '_flash.html' %}<div class="title"><div><span class="eyebrow">PANORAMA</span><h1>Panorama e relatórios</h1><p>Indicadores consolidados do estoque, movimentações e notas.</p></div></div><section class="panel analytics-panel"><div class="analytics-head"><div><span class="eyebrow">FILTROS E AGRUPAMENTOS</span><h2>Explorar dados</h2><p>Todos os filtros atualizam tabela, indicadores e gráfico.</p></div><button type="button" class="clear-filters" data-clear-filters>Limpar filtros</button></div><div class="filter-grid"><label class="filter-field filter-search"><span>Pesquisar</span><input type="search" data-search placeholder="Pesquisar nesta tela"></label><label class="filter-field"><span>Situação do estoque</span><select data-filter="stockstatus"><option value="all">Todos</option><option value="normal">Normal</option><option value="low">Necessita reposição</option></select></label></div><p class="filter-summary" data-filter-summary></p></section><section class="analytics-kpis"><article class="analytics-kpi"><span>Produtos analisados</span><strong data-kpi="count">0</strong></article><article class="analytics-kpi"><span>Necessitam reposição</span><strong data-kpi="low">0</strong></article></section><section class="panel chart-panel"><div class="chart-toolbar"><div><span class="eyebrow">GRÁFICO</span><h2>Produtos por situação</h2></div><label class="filter-field"><span>Agrupar por</span><select data-group-by><option value="stockstatus">Situação</option></select></label></div><div class="dynamic-chart" data-dynamic-chart></div></section>{% if total_stock_value is not none %}<section class="analytics-kpis"><article class="analytics-kpi"><span>Valor estimado do estoque</span><strong data-money="{{total_stock_value}}">{{total_stock_value}}</strong></article></section>{% endif %}<section class="panel"><h2>Entradas × saídas — últimos 12 meses</h2><div class="chart">{% set maxv=([1]+meses|map(attribute='entrada')|list+meses|map(attribute='saida')|list)|max %}{% for m in meses %}<div class="chart-row"><span>{{m.mes}}</span><div class="bar-track"><i class="bar in" style="width:{{(m.entrada|float/maxv|float*100)|round}}%"></i></div><b>{{m.entrada}}</b><div class="bar-track"><i class="bar out" style="width:{{(m.saida|float/maxv|float*100)|round}}%"></i></div><b>{{m.saida}}</b></div>{% else %}<p>Sem movimentações no período.</p>{% endfor %}</div></section><section class="panel"><h2>Necessidade de estoque</h2><div class="responsive-table"><table><thead><tr><th>Produto</th><th>Saldo</th><th>Mínimo</th><th>Consumo registrado</th><th>Situação</th></tr></thead><tbody>{% for p in inventario %}<tr class="js-data-row" data-stockstatus="{{'low' if p.baixo else 'normal'}}" data-low="{{'1' if p.baixo else '0'}}"><td>{{p.nome}}</td><td>{{p.saldo}}</td><td>{{p.estoque_minimo}}</td><td>{{p.consumo}}</td><td><span class="status {{'low' if p.baixo else 'ok'}}">{{'REPOR' if p.baixo else 'OK'}}</span></td></tr>{% endfor %}<tr data-no-results hidden><td colspan="5" class="empty">Nenhum produto corresponde aos filtros.</td></tr></tbody></table></div></section><section class="panel"><h2>Notas e pagamentos</h2><div class="responsive-table"><table><thead><tr><th>Nota</th><th>Vencimento</th><th>Valor</th><th>Documento</th><th>Pagamento</th></tr></thead><tbody>{% for n in notas %}<tr><td>{{n.numero or '—'}}</td><td>{{n.vencimento or '—'}}</td><td>{{n.valor or '—'}}</td><td>{{n.status_documento or '—'}}</td><td>{{n.status_pagamento or '—'}}</td></tr>{% endfor %}</tbody></table></div></section></main>{% endblock %}
+{% extends 'base.html' %}{% block title %}Panorama{% endblock %}{% block body
+%}{% include '_header.html' %}
+<main class="container" data-analytics-page data-chart-metric="count">
+  {% include '_flash.html' %}
+  <div class="title">
+    <div>
+      <span class="eyebrow">PANORAMA</span>
+      <h1>Panorama e relatórios</h1>
+      <p>Indicadores consolidados do estoque, movimentações e notas.</p>
+    </div>
+  </div>
+  <section class="panel analytics-panel">
+    <div class="analytics-head">
+      <div>
+        <span class="eyebrow">FILTROS E AGRUPAMENTOS</span>
+        <h2>Explorar dados</h2>
+        <p>Todos os filtros atualizam tabela, indicadores e gráfico.</p>
+      </div>
+      <button type="button" class="clear-filters" data-clear-filters>
+        Limpar filtros
+      </button>
+    </div>
+    <div class="filter-grid">
+      <label class="filter-field filter-search"
+        ><span>Pesquisar</span
+        ><input
+          type="search"
+          data-search
+          placeholder="Pesquisar nesta tela" /></label
+      ><label class="filter-field"
+        ><span>Situação do estoque</span
+        ><select data-filter="stockstatus">
+          <option value="all">Todos</option>
+          <option value="normal">Normal</option>
+          <option value="low">Necessita reposição</option>
+        </select></label
+      >
+    </div>
+    <p class="filter-summary" data-filter-summary></p>
+  </section>
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Produtos analisados</span><strong data-kpi="count">0</strong>
+    </article>
+    <article class="analytics-kpi">
+      <span>Necessitam reposição</span><strong data-kpi="low">0</strong>
+    </article>
+  </section>
+  <section class="panel chart-panel">
+    <div class="chart-toolbar">
+      <div>
+        <span class="eyebrow">GRÁFICO</span>
+        <h2>Produtos por situação</h2>
+      </div>
+      <label class="filter-field"
+        ><span>Agrupar por</span
+        ><select data-group-by>
+          <option value="stockstatus">Situação</option>
+        </select></label
+      >
+    </div>
+    <div class="dynamic-chart" data-dynamic-chart></div>
+  </section>
+  {% if total_stock_value is not none %}
+  <section class="analytics-kpis">
+    <article class="analytics-kpi">
+      <span>Valor estimado do estoque</span
+      ><strong data-money="{{total_stock_value}}">{{total_stock_value}}</strong>
+    </article>
+  </section>
+  {% endif %}
+  <section class="panel">
+    <h2>Entradas × saídas — últimos 12 meses</h2>
+    <div class="chart">
+      {% if maxv is not defined %}
+        {% set maxv = 1 %}
+      {% endif %}
+      {% for m in meses %}
+      <div class="chart-row">
+        <span>{{m.mes}}</span>
+        <div class="bar-track">
+          <i
+            class="bar in"
+            style="width:{{(m.entrada|float/maxv|float*100)|round}}%"
+          ></i>
+        </div>
+        <b>{{m.entrada}}</b>
+        <div class="bar-track">
+          <i
+            class="bar out"
+            style="width:{{(m.saida|float/maxv|float*100)|round}}%"
+          ></i>
+        </div>
+        <b>{{m.saida}}</b>
+      </div>
+      {% else %}
+      <p>Sem movimentações no período.</p>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Necessidade de estoque</h2>
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Saldo</th>
+            <th>Mínimo</th>
+            <th>Consumo registrado</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in inventario %}
+          <tr
+            class="js-data-row"
+            data-stockstatus="{{'low' if p.baixo else 'normal'}}"
+            data-low="{{'1' if p.baixo else '0'}}"
+          >
+            <td>{{p.nome}}</td>
+            <td>{{p.saldo}}</td>
+            <td>{{p.estoque_minimo}}</td>
+            <td>{{p.consumo}}</td>
+            <td>
+              <span class="status {{'low' if p.baixo else 'ok'}}"
+                >{{'REPOR' if p.baixo else 'OK'}}</span
+              >
+            </td>
+          </tr>
+          {% endfor %}
+          <tr data-no-results hidden>
+            <td colspan="5" class="empty">
+              Nenhum produto corresponde aos filtros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Notas e pagamentos</h2>
+    <div class="responsive-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Nota</th>
+            <th>Vencimento</th>
+            <th>Valor</th>
+            <th>Documento</th>
+            <th>Pagamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in notas %}
+          <tr>
+            <td>{{n.numero or '—'}}</td>
+            <td>{{n.vencimento or '—'}}</td>
+            <td>{{n.valor or '—'}}</td>
+            <td>{{n.status_documento or '—'}}</td>
+            <td>{{n.status_pagamento or '—'}}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

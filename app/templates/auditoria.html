@@ -6,7 +6,13 @@
     <div>
       <span class="eyebrow">SEGURANÇA</span>
       <h1>Auditoria</h1>
-      <p>Eventos registrados automaticamente pelo banco.</p>
+      <p>
+  {% if ownAuditOnly %}
+    Eventos registrados pela sua conta.
+  {% else %}
+    Eventos registrados automaticamente pelo banco.
+  {% endif %}
+</p>
     </div>
   </div>
   <section class="panel analytics-panel">
