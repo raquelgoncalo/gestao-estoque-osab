@@ -1,275 +1,108 @@
-# OSAB — Sistema de Gestão e Controle de Estoque
+# OSAB — Gestão de Estoque
 
-![Tela do sistema OSAB](https://github.com/user-attachments/assets/72a00069-5276-42bf-ba59-fb2db34c0e00)
+**Em desenvolvimento.** O OSAB está passando por melhorias nos módulos, nos testes e nas permissões por loja.
 
-Sistema web de gestão e controle de estoque desenvolvido com **Python, Flask, Supabase e PostgreSQL**, com interface em HTML, CSS e JavaScript.
+## O que é
 
-O projeto foi construído a partir da estrutura funcional de uma planilha de gestão de estoque, transformando os processos em uma aplicação web com autenticação, gerenciamento de produtos, movimentações, relatórios e controle de acesso.
-
-O banco de dados é normalizado, e os períodos mensais são derivados das datas das operações, evitando a duplicação de doze conjuntos de colunas.
+O OSAB é uma aplicação web para gestão de estoque de lojas, funerárias e almoxarifados. Esta versão usa **Python, Flask e Supabase** e está hospedada no **Render**.
 
 **[Acessar o OSAB no Render](https://gestao-estoque-m7s4.onrender.com/)**
 
-## Tecnologias
+## Problema que resolve
 
-| Tecnologia | Utilização |
-|---|---|
-| Python | Backend |
-| Flask | Aplicação web e rotas |
-| Supabase Auth | Autenticação |
-| PostgreSQL | Banco de dados |
-| HTML5 | Estrutura das páginas |
-| CSS3 | Estilização e responsividade |
-| JavaScript | Interatividade, filtros e gráficos |
-| Flask-WTF | Proteção CSRF |
-| Flask-Session | Gerenciamento de sessões |
-| Flask-Limiter | Limitação de requisições |
-| OpenPyXL | Exportações Excel |
-| Gunicorn | Servidor WSGI |
-| Render | Hospedagem |
-| Git e GitHub | Versionamento |
+O projeto nasceu de uma planilha de gestão de estoque. Quando produtos, compras e movimentações ficam espalhados em arquivos, a equipe tem dificuldade para conferir o saldo, identificar itens que precisam de reposição e acompanhar o histórico de entradas e saídas.
+
+O OSAB reúne esses registros em um banco de dados e usa as datas das movimentações para gerar relatórios e visões mensais.
 
 ## Funcionalidades
 
-### Dashboard e relatórios
+| Área | Recursos |
+| --- | --- |
+| Estoque | Cadastro de produtos, entradas e saídas, inventário e controle de reposição |
+| Compras | Fornecedores, notas fiscais, pagamentos e histórico de compras |
+| Análise | Painel com indicadores, filtros por período, gráficos e exportação para Excel |
+| Administração | Estabelecimentos, usuários, permissões por perfil e auditoria |
 
-- Painel administrativo com indicadores.
-- Filtros por ano e mês.
-- Gráficos de movimentações.
-- Panorama e relatórios consolidados.
-- Exportação de dados para Excel, respeitando as permissões.
+## Tecnologias
 
-### Gestão de produtos e estoque
+- **Python e Flask** para as rotas, os formulários e as regras da aplicação.
+- **HTML, CSS e JavaScript** para as telas, os filtros e os gráficos.
+- **Supabase Auth e PostgreSQL** para autenticação, persistência e políticas de acesso.
+- **Gunicorn e Render** para execução e hospedagem da aplicação Flask.
 
-- Cadastro, edição e ativação/desativação de produtos.
-- Consulta, filtros e agrupamentos.
-- Controle de entradas e saídas.
-- Histórico de movimentações com nota fiscal, destino e detalhes.
-- Inventário com saldo calculado, estoque mínimo e indicadores de situação.
-- Controle automático de necessidade de reposição.
-- Visão mensal de janeiro a dezembro.
+### Linguagens do repositório
 
-### Compras e fornecedores
+| Linguagem | Percentual aproximado |
+| --- | ---: |
+| Python | 38,3% |
+| HTML | 29,4% |
+| SQL | 13,1% |
+| CSS | 12,2% |
+| JavaScript | 7,1% |
 
-- Cadastro e gerenciamento de fornecedores.
-- Controle de notas fiscais e pagamentos.
-- Histórico de compras.
-- Fichas técnicas de produtos e serviços.
-- Separação de informações comerciais conforme permissões.
+Percentuais calculados pelo tamanho dos arquivos de código da `main` nesta revisão. O arredondamento pode afetar a soma.
 
-### Usuários e estabelecimentos
+## Comunicação entre sistemas e tratamento de falhas
 
-- Autenticação pelo Supabase.
-- Controle de acesso por perfil.
-- Cadastro e listagem de usuários.
-- Ativação e desativação de contas.
-- Cadastro e gerenciamento de estabelecimentos.
-- Organização de lojas e funerárias.
-- Vínculo de usuários aos estabelecimentos.
-- Restrições de visualização conforme o perfil e as políticas do banco.
-- Auditoria de operações.
+O navegador envia os formulários ao Flask, que usa o Supabase Auth para autenticar a conta e o PostgreSQL para consultar e registrar os dados. A aplicação verifica o perfil do usuário e usa proteção CSRF nos formulários.
 
-**Observação:** o fluxo de convite por e-mail e definição de senha possui implementação no projeto, mas sua validação completa ainda está pendente.
+Para registrar uma movimentação, o Flask chama a função `register_stock_movement_v2` no PostgreSQL. A validação usa um bloqueio por produto para tratar tentativas simultâneas de saída. Se o saldo for insuficiente, o banco rejeita a movimentação. A regra está em [006_stock_integrity.sql](supabase/migrations/006_stock_integrity.sql).
 
-## Estrutura do projeto
+## Como executar no Windows
 
-```text
-gestao-estoque/
-├── app/
-│   ├── static/
-│   │   ├── css/
-│   │   └── js/
-│   ├── templates/
-│   ├── __init__.py
-│   ├── admin_client.py
-│   ├── organizations.py
-│   ├── permissions.py
-│   └── routes.py
-├── supabase/
-│   └── migrations/
-├── tests/
-├── .gitignore
-├── Procfile
-├── requirements.txt
-├── run.py
-├── SECURITY.md
-├── DEPLOYMENT.md
-└── README.md
-```
-
-## Instalação no Windows
-
-Clone o projeto:
+Na raiz do projeto, execute no PowerShell:
 
 ```powershell
-git clone https://github.com/raquelgoncalo/gestao-estoque.git
+git clone --branch main https://github.com/raquelgoncalo/gestao-estoque.git
 cd gestao-estoque
-```
-
-Crie e ative o ambiente virtual:
-
-```powershell
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-Instale as dependências:
-
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-Crie o arquivo de configuração:
-
-```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Configure as variáveis necessárias:
-
-```dotenv
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-FLASK_SECRET_KEY=
-FLASK_ENV=development
-SESSION_FILE_DIR=.flask_session
-APP_URL=http://127.0.0.1:5000
-```
-
-Execute a aplicação:
+Preencha o `.env` com as configurações do Supabase e execute:
 
 ```powershell
-python run.py
+.\.venv\Scripts\python.exe run.py
 ```
 
-Acesse `http://127.0.0.1:5000`.
+Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). Para entrar, use uma conta autorizada com perfil ativo no Supabase do OSAB. Consulte o [histórico de migrações](supabase/MIGRATIONS_APPLIED.md) para preparar o banco.
 
-**Segurança:** nunca envie o `.env`, senhas ou chaves privadas para o GitHub. A chave `SUPABASE_SERVICE_ROLE_KEY` deve ser utilizada exclusivamente no backend.
+## Variáveis de ambiente
 
-## Banco de dados
+O [`.env.example`](.env.example) contém valores de exemplo. Guarde credenciais reais no `.env` local ou nas variáveis de ambiente do Render.
 
-O OSAB utiliza PostgreSQL por meio do Supabase.
+| Variável | Uso |
+| --- | --- |
+| `SUPABASE_URL` | URL do projeto Supabase |
+| `SUPABASE_ANON_KEY` | Chave pública do projeto |
+| `FLASK_SECRET_KEY` | Chave secreta para proteger a sessão Flask |
+| `FLASK_ENV` | `development` localmente e `production` no Render |
+| `SESSION_FILE_DIR` | Diretório opcional para os arquivos de sessão |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave privada usada no servidor pelos fluxos administrativos que precisam dela |
+| `APP_URL` | URL da aplicação, usada no redirecionamento dos convites |
 
-As migrações estão na pasta:
+## Como rodar os testes
 
-```text
-supabase/migrations/
-```
-
-Entre os scripts existentes estão:
-
-- `007_organizations.sql` — estrutura de estabelecimentos.
-- `008_organizations_security.sql` — regras de segurança dos estabelecimentos.
-
-As migrações aplicadas devem ser controladas. Não execute novamente scripts antigos em um banco existente sem verificar previamente seu histórico.
-
-As regras críticas de estoque, funções RPC e políticas de segurança RLS devem permanecer no PostgreSQL.
-
-## Segurança e permissões
-
-O projeto utiliza autenticação, verificação de contas ativas, controle de acesso por perfil e políticas Row Level Security no Supabase.
-
-Também possui proteção CSRF, cookies de sessão configurados para HTTPS em produção e limitação de requisições em rotas específicas.
-
-As permissões do Flask devem permanecer compatíveis com as políticas implementadas no banco de dados.
-
-Para informações adicionais, consulte:
-
-- [SECURITY.md](SECURITY.md)
-- [DEPLOYMENT.md](DEPLOYMENT.md)
-
-## Testes automatizados
-
-O projeto possui testes de controle de acesso e gerenciamento de usuários.
-
-Os cenários incluem:
-
-- Permissão de acesso para usuários ativos.
-- Bloqueio de usuários inativos e sem perfil.
-- Comportamento diante de falhas na consulta ao Supabase.
-- Proteção contra alteração da própria conta administrativa.
-- Tratamento de usuário inexistente.
-- Proteção do último administrador ativo.
-
-Para executar:
+Os testes existentes cobrem controle de acesso e alteração de status de usuários com dados simulados.
 
 ```powershell
-python -m pytest tests/ -v
+.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
-Na última execução registrada, **7 testes passaram**.
+Em um ambiente de teste, use duas contas autorizadas para tentar retirar a mesma última unidade ao mesmo tempo. O resultado esperado é uma saída registrada, uma recusa por estoque insuficiente e saldo final zero.
 
-Os testes utilizam simulações e não substituem a validação das funcionalidades diretamente no ambiente publicado.
+## Demonstração
 
-## Deploy no Render
+Entre no [OSAB no Render](https://gestao-estoque-m7s4.onrender.com/) com uma conta autorizada. No **Painel**, escolha um ano e um mês para filtrar as movimentações. Em **Inventário**, consulte o saldo e identifique os produtos que precisam de reposição.
 
-O OSAB utiliza a plataforma Render para hospedagem.
+## Limitações conhecidas
 
-**Aplicação:** https://gestao-estoque-m7s4.onrender.com/
+- O isolamento dos dados por loja ainda precisa ser validado com contas de estabelecimentos diferentes.
+- O fluxo de convite por e-mail e ativação de conta ainda precisa de validação completa.
+- As sessões ficam em arquivos locais. Uma reinicialização do serviço no Render pode exigir novo login.
 
-**Branch de publicação:** `main`
+## Desenvolvedora
 
-### Build Command
-
-```bash
-pip install -r requirements.txt
-```
-
-### Start Command
-
-```bash
-gunicorn --workers 1 --threads 4 --timeout 120 run:app
-```
-
-### Variáveis de produção
-
-No Render, configure as variáveis de ambiente necessárias, incluindo:
-
-```dotenv
-FLASK_ENV=production
-APP_URL=https://gestao-estoque-m7s4.onrender.com
-```
-
-As chaves do Supabase e a chave secreta do Flask devem ser configuradas diretamente no painel do serviço.
-
-O deploy do commit `a7993fb` foi concluído com sucesso em **6 de novembro de 2026**, com inicialização do Gunicorn e disponibilidade da página de login.
-
-### Observações da hospedagem
-
-O projeto utiliza atualmente sessões armazenadas em arquivos locais e limitação de requisições com armazenamento em memória.
-
-No plano gratuito do Render, o armazenamento local não é persistente. Reinicializações podem encerrar sessões, exigindo novo login.
-
-Antes do uso empresarial definitivo, essas limitações precisam ser consideradas juntamente com os testes de segurança e de autorização.
-
-## Versionamento
-
-O código-fonte é versionado com Git e GitHub.
-
-A branch `main` é utilizada pelo Render para publicação automática.
-
-Alterações devem ser revisadas e testadas antes de serem integradas à branch principal.
-
-O arquivo `.gitignore` exclui segredos, sessões, ambientes Python, planilhas, CSVs, bancos locais, exportações, backups e arquivos temporários.
-
-A versão empresarial do projeto deve permanecer em repositório privado.
-
-## Estado atual
-
-**Versão publicada:** commit `a7993fb`.
-
-**Deploy:** concluído com sucesso no Render.
-
-**Validação funcional:** ainda é necessário concluir os testes de navegação autenticada, permissões por perfil e fluxos administrativos existentes antes de considerar a aplicação aprovada para uso operacional definitivo.
-
-Nenhuma aplicação conectada à internet possui risco zero. Antes de utilizar dados empresariais, valide RLS, MFA, backup e restauração, HTTPS e os fluxos de autorização com contas de teste separadas.
-
----
-
-**OSAB — Sistema de Gestão e Controle de Estoque**
-
-Desenvolvido com Python, Flask, Supabase, PostgreSQL, HTML, CSS e JavaScript.
-
-[Visualizar aplicação](https://gestao-estoque-m7s4.onrender.com/) | [Repositório GitHub](https://github.com/raquelgoncalo/gestao-estoque)
+**[Raquel Gonçalo Dias Costa](https://github.com/raquelgoncalo)** · Desenvolvedora Full Stack
