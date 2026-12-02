@@ -9,7 +9,8 @@
       <p>Visão dos perfis autorizados.</p>
     </div>
   </div>
-{% if not readOnlyUsers %}
+
+  {% if nodeInviteEnabled or not readOnlyUsers %}
   <!-- CADASTRO DE USUÁRIOS -->
   <section class="panel form-panel">
     <div class="title">
@@ -22,7 +23,7 @@
 
     <form
       method="post"
-      action="{{ url_for('main.criar_usuario') }}"
+      action="{% if nodeInviteEnabled %}/usuarios/convites{% else %}{{ url_for('main.criar_usuario') }}{% endif %}"
       class="form-grid"
     >
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -52,15 +53,21 @@
         Perfil de acesso *
         <select name="role" id="perfilUsuario" required>
           <option value="">Selecione</option>
-          <option value="admin">Administrador</option>
-          <option value="estoque">Assistente do almoxarifado</option>
-          <option value="cliente">Cliente</option>
+          {% if nodeInviteEnabled %}
+            {% for perfil in perfisCadastro %}
+            <option value="{{ perfil.value }}">{{ perfil.label }}</option>
+            {% endfor %}
+          {% else %}
+            <option value="admin">Administrador</option>
+            <option value="estoque">Assistente do almoxarifado</option>
+            <option value="cliente">Cliente</option>
+          {% endif %}
         </select>
       </label>
 
-      <label id="campoEstabelecimento" style="display: none">
+      <label{% if not nodeInviteEnabled %} id="campoEstabelecimento" style="display: none"{% endif %}>
         Estabelecimento *
-        <select name="organization_id" id="estabelecimentoUsuario">
+        <select id="estabelecimentoUsuario" {% if nodeInviteEnabled %}name="loja_id" required{% else %}name="organization_id"{% endif %}>
           <option value="">Selecione o estabelecimento</option>
 
           {% for item in estabelecimentos %}
@@ -72,17 +79,17 @@
       </label>
 
       <div class="wide">
-        <button class="primary" type="submit" disabled>
+        <button class="primary" type="submit"{% if not nodeInviteEnabled %} disabled{% endif %}>
           Criar usuário e enviar convite
         </button>
-        <p>
-          O envio de convites será habilitado depois de implementarmos a criação
-          segura de contas.
-        </p>
+        {% if not nodeInviteEnabled %}
+        <p>O envio de convites está indisponível.</p>
+        {% endif %}
       </div>
     </form>
   </section>
 
+  {% if not nodeInviteEnabled %}
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const perfil = document.getElementById("perfilUsuario");
@@ -104,7 +111,8 @@
       atualizarFormulario();
     });
   </script>
-{% endif %}
+  {% endif %}
+  {% endif %}
 
   <section class="panel analytics-panel">
     <div class="analytics-head">
@@ -236,9 +244,19 @@
                 />
 
                 {% if u.ativo %}
-                <button type="submit" class="ghost">Desativar</button>
+                <button
+                  type="submit"
+                  class="ghost"
+                >
+                  Desativar
+                </button>
                 {% else %}
-                <button type="submit" class="primary">Ativar</button>
+                <button
+                  type="submit"
+                  class="primary"
+                >
+                  Ativar
+                </button>
                 {% endif %}
               </form>
 
