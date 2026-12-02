@@ -1,275 +1,134 @@
-# OSAB — Sistema de Gestão e Controle de Estoque
+# OSAB — Gestão de Estoque
 
-![Tela do sistema OSAB](https://github.com/user-attachments/assets/72a00069-5276-42bf-ba59-fb2db34c0e00)
+**Em desenvolvimento.** O OSAB está passando por melhorias nos módulos, nos testes e nas permissões por loja.
 
-Sistema web de gestão e controle de estoque desenvolvido com **Python, Flask, Supabase e PostgreSQL**, com interface em HTML, CSS e JavaScript.
+## O que é
 
-O projeto foi construído a partir da estrutura funcional de uma planilha de gestão de estoque, transformando os processos em uma aplicação web com autenticação, gerenciamento de produtos, movimentações, relatórios e controle de acesso.
+Aplicação web para controlar o estoque de lojas, funerárias e almoxarifados. Reúne cadastro de produtos, entradas e saídas, inventário, compras e relatórios em um painel com acesso por perfil.
 
-O banco de dados é normalizado, e os períodos mensais são derivados das datas das operações, evitando a duplicação de doze conjuntos de colunas.
+**[Abrir o OSAB no Netlify](https://gestaofunerarias.netlify.app/login)** · **[Verificar o status do servidor](https://gestaofunerarias.netlify.app/health)**
 
-**[Acessar o OSAB no Render](https://gestao-estoque-m7s4.onrender.com/)**
+## Problema que resolve
+
+O OSAB nasceu de uma planilha de controle de estoque. Ao registrar compras e saídas em arquivos separados, fica difícil saber quanto ainda há de cada item, quais produtos precisam de reposição e quem registrou uma movimentação. O OSAB reúne esses registros no banco de dados e usa as datas das operações para montar a visão mensal e o histórico.
+
+Um caso crítico é a retirada da última unidade por duas pessoas ao mesmo tempo. A rota de movimentações chama a função `register_stock_movement_v2` pelo Supabase. No PostgreSQL, um gatilho usa um bloqueio transacional por produto para validar o saldo antes de gravar a saída. Se a quantidade disponível for insuficiente, a operação é rejeitada e o formulário exibe uma mensagem de estoque insuficiente. A regra está em [006_stock_integrity.sql](supabase/migrations/006_stock_integrity.sql).
+
+## Módulos
+
+| Área | O que está disponível na versão Node.js |
+| --- | --- |
+| Estoque | Produtos, entradas e saídas, inventário, reposição e controle mensal |
+| Compras | Fornecedores, controle de notas fiscais, pagamentos e histórico de compras |
+| Análise | Dashboard com filtros e gráficos, Panorama e Ficha de itens |
+| Administração | Estabelecimentos, consulta de usuários e auditoria das próprias ações |
 
 ## Tecnologias
 
-| Tecnologia | Utilização |
-|---|---|
-| Python | Backend |
-| Flask | Aplicação web e rotas |
-| Supabase Auth | Autenticação |
-| PostgreSQL | Banco de dados |
-| HTML5 | Estrutura das páginas |
-| CSS3 | Estilização e responsividade |
-| JavaScript | Interatividade, filtros e gráficos |
-| Flask-WTF | Proteção CSRF |
-| Flask-Session | Gerenciamento de sessões |
-| Flask-Limiter | Limitação de requisições |
-| OpenPyXL | Exportações Excel |
-| Gunicorn | Servidor WSGI |
-| Render | Hospedagem |
-| Git e GitHub | Versionamento |
+| Tecnologia | Uso |
+| --- | --- |
+| Node.js 24 e Express | Rotas, validações e integração com o Supabase |
+| Nunjucks, HTML, CSS e JavaScript | Telas renderizadas no servidor, filtros e gráficos |
+| Supabase Auth e PostgreSQL | Autenticação, dados, regras de estoque e políticas de acesso |
+| express-session, connect-pg-simple e pg | Sessões no PostgreSQL com conexão TLS no Netlify |
+| Netlify Functions e serverless-http | Execução do Express no ambiente publicado |
 
-## Funcionalidades
+## Linguagens do repositório
 
-### Dashboard e relatórios
+| Linguagem | Percentual | Uso no projeto |
+| --- | ---: | --- |
+| Python | 31,1% | Implementação e testes da versão Flask |
+| HTML | 24,1% | Templates das telas |
+| JavaScript | 23,9% | Servidor Node.js, interações e scripts |
+| SQL | 11,0% | Migrações e regras no PostgreSQL |
+| CSS | 9,9% | Estilos e responsividade |
 
-- Painel administrativo com indicadores.
-- Filtros por ano e mês.
-- Gráficos de movimentações.
-- Panorama e relatórios consolidados.
-- Exportação de dados para Excel, respeitando as permissões.
+Percentuais aproximados, calculados pelo tamanho dos arquivos de código nesta revisão, incluindo os arquivos da versão Flask ainda presentes no repositório.
 
-### Gestão de produtos e estoque
+## Como os sistemas se comunicam
 
-- Cadastro, edição e ativação/desativação de produtos.
-- Consulta, filtros e agrupamentos.
-- Controle de entradas e saídas.
-- Histórico de movimentações com nota fiscal, destino e detalhes.
-- Inventário com saldo calculado, estoque mínimo e indicadores de situação.
-- Controle automático de necessidade de reposição.
-- Visão mensal de janeiro a dezembro.
+1. O navegador envia os formulários ao Express. O Express usa o Supabase Auth para entrar na conta e consulta os dados com o token do usuário autenticado.
+2. As rotas verificam o perfil e a conta ativa. Operações que alteram dados incluem proteção CSRF. O PostgreSQL aplica as políticas de acesso por linha (RLS) de cada tabela e valida as movimentações de estoque.
+3. No Netlify, o Express mantém a sessão em `osab_private.web_sessions`. O navegador recebe um cookie de sessão com `HttpOnly` e `Secure`. Falhas internas vão para os logs da função e a aplicação exibe uma mensagem genérica.
 
-### Compras e fornecedores
+| Caminho | Responsabilidade |
+| --- | --- |
+| `netlify/server/app.mjs` e `netlify/server/index.mjs` | Aplicação Express e inicialização local |
+| `netlify/functions/osab.mjs` | Entrada da função no Netlify |
+| `netlify/server/session-store.mjs` | Conexão com o armazenamento de sessões |
+| `app/templates/` e `app/static/` | Páginas, estilos, imagens e scripts |
+| `supabase/migrations/` | Migrações SQL versionadas |
 
-- Cadastro e gerenciamento de fornecedores.
-- Controle de notas fiscais e pagamentos.
-- Histórico de compras.
-- Fichas técnicas de produtos e serviços.
-- Separação de informações comerciais conforme permissões.
+## Como executar no Windows
 
-### Usuários e estabelecimentos
-
-- Autenticação pelo Supabase.
-- Controle de acesso por perfil.
-- Cadastro e listagem de usuários.
-- Ativação e desativação de contas.
-- Cadastro e gerenciamento de estabelecimentos.
-- Organização de lojas e funerárias.
-- Vínculo de usuários aos estabelecimentos.
-- Restrições de visualização conforme o perfil e as políticas do banco.
-- Auditoria de operações.
-
-**Observação:** o fluxo de convite por e-mail e definição de senha possui implementação no projeto, mas sua validação completa ainda está pendente.
-
-## Estrutura do projeto
-
-```text
-gestao-estoque/
-├── app/
-│   ├── static/
-│   │   ├── css/
-│   │   └── js/
-│   ├── templates/
-│   ├── __init__.py
-│   ├── admin_client.py
-│   ├── organizations.py
-│   ├── permissions.py
-│   └── routes.py
-├── supabase/
-│   └── migrations/
-├── tests/
-├── .gitignore
-├── Procfile
-├── requirements.txt
-├── run.py
-├── SECURITY.md
-├── DEPLOYMENT.md
-└── README.md
-```
-
-## Instalação no Windows
-
-Clone o projeto:
+Use o Node.js 24 e um projeto Supabase já provisionado para o OSAB, com uma conta autorizada e perfil ativo. O [histórico do banco](supabase/MIGRATIONS_APPLIED.md) documenta as migrações históricas 004 e 005, cujos arquivos ainda precisam ser recuperados para reproduzir o banco do zero.
 
 ```powershell
-git clone https://github.com/raquelgoncalo/gestao-estoque.git
+git clone --branch feature/node-frontend https://github.com/raquelgoncalo/gestao-estoque.git
 cd gestao-estoque
-```
-
-Crie e ative o ambiente virtual:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-Instale as dependências:
-
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-Crie o arquivo de configuração:
-
-```powershell
+npm.cmd ci
 Copy-Item .env.example .env
 ```
 
-Configure as variáveis necessárias:
+Preencha o `.env` com as variáveis locais abaixo e execute `npm.cmd start`. Abra [localhost:3000/login](http://localhost:3000/login). No modo local, as sessões ficam em memória e são encerradas ao reiniciar o processo.
 
-```dotenv
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-FLASK_SECRET_KEY=
-FLASK_ENV=development
-SESSION_FILE_DIR=.flask_session
-APP_URL=http://127.0.0.1:5000
-```
+## Variáveis de ambiente
 
-Execute a aplicação:
+O [`.env.example`](.env.example) contém valores fictícios. Guarde o `.env` com os valores reais no computador e configure as variáveis de produção no painel do Netlify, com escopo **Functions**.
 
-```powershell
-python run.py
-```
+| Variável | Ambiente | Valor |
+| --- | --- | --- |
+| `SUPABASE_URL` | Local e Netlify | URL do projeto, no formato `https://referencia-do-projeto.supabase.co` |
+| `SUPABASE_ANON_KEY` | Local e Netlify | Chave pública `anon` ou `publishable` do mesmo projeto |
+| `NODE_SESSION_SECRET` | Local e Netlify | Segredo aleatório com pelo menos 32 caracteres |
+| `PORT` | Local, opcional | Porta do servidor, com padrão `3000` |
+| `OSAB_SESSION_DATABASE_URL` | Netlify | URI PostgreSQL do pooler de transações, com a conta `osab_session_runtime` habilitada para login, senha codificada para URI e sem parâmetros na URL |
+| `OSAB_SESSION_DATABASE_CA_BASE64` | Netlify, quando o certificado exige CA adicional | Certificado CA do Supabase, em PEM convertido para Base64 |
 
-Acesse `http://127.0.0.1:5000`.
+Gere um segredo de sessão no PowerShell com `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
 
-**Segurança:** nunca envie o `.env`, senhas ou chaves privadas para o GitHub. A chave `SUPABASE_SERVICE_ROLE_KEY` deve ser utilizada exclusivamente no backend.
+O [`netlify.toml`](netlify.toml) executa `npm run build` na raiz, publica `dist-frontend/` e encaminha as rotas dinâmicas para a função do OSAB. O armazenamento de sessões requer a [migração 009](supabase/migrations/009_node_sessions.sql) e a configuração de login da conta dedicada no PostgreSQL. A versão anterior em Flask está preservada na branch `backup/render-flask`. Os arquivos [DEPLOYMENT.md](DEPLOYMENT.md) e [SECURITY.md](SECURITY.md) documentam essa versão.
 
-## Banco de dados
+## Como rodar os testes
 
-O OSAB utiliza PostgreSQL por meio do Supabase.
+### Verificação rápida da versão Node.js
 
-As migrações estão na pasta:
-
-```text
-supabase/migrations/
-```
-
-Entre os scripts existentes estão:
-
-- `007_organizations.sql` — estrutura de estabelecimentos.
-- `008_organizations_security.sql` — regras de segurança dos estabelecimentos.
-
-As migrações aplicadas devem ser controladas. Não execute novamente scripts antigos em um banco existente sem verificar previamente seu histórico.
-
-As regras críticas de estoque, funções RPC e políticas de segurança RLS devem permanecer no PostgreSQL.
-
-## Segurança e permissões
-
-O projeto utiliza autenticação, verificação de contas ativas, controle de acesso por perfil e políticas Row Level Security no Supabase.
-
-Também possui proteção CSRF, cookies de sessão configurados para HTTPS em produção e limitação de requisições em rotas específicas.
-
-As permissões do Flask devem permanecer compatíveis com as políticas implementadas no banco de dados.
-
-Para informações adicionais, consulte:
-
-- [SECURITY.md](SECURITY.md)
-- [DEPLOYMENT.md](DEPLOYMENT.md)
-
-## Testes automatizados
-
-O projeto possui testes de controle de acesso e gerenciamento de usuários.
-
-Os cenários incluem:
-
-- Permissão de acesso para usuários ativos.
-- Bloqueio de usuários inativos e sem perfil.
-- Comportamento diante de falhas na consulta ao Supabase.
-- Proteção contra alteração da própria conta administrativa.
-- Tratamento de usuário inexistente.
-- Proteção do último administrador ativo.
-
-Para executar:
+Execute na raiz do projeto para validar a sintaxe dos módulos e a geração dos arquivos estáticos.
 
 ```powershell
-python -m pytest tests/ -v
+Get-ChildItem .\netlify -Recurse -Filter *.mjs | ForEach-Object {
+    node --check $_.FullName
+    if ($LASTEXITCODE -ne 0) { throw "Erro de sintaxe em $($_.Name)" }
+}
+npm.cmd run build
 ```
 
-Na última execução registrada, **7 testes passaram**.
+Com o servidor local em execução, use um segundo terminal.
 
-Os testes utilizam simulações e não substituem a validação das funcionalidades diretamente no ambiente publicado.
-
-## Deploy no Render
-
-O OSAB utiliza a plataforma Render para hospedagem.
-
-**Aplicação:** https://gestao-estoque-m7s4.onrender.com/
-
-**Branch de publicação:** `main`
-
-### Build Command
-
-```bash
-pip install -r requirements.txt
+```powershell
+Invoke-RestMethod http://localhost:3000/health | ConvertTo-Json -Compress
 ```
 
-### Start Command
+Resultado esperado: `{"status":"ok","service":"osab"}`. Em seguida, faça login com uma conta autorizada, atualize o painel para conferir a sessão e clique em **Sair**. Abra `/dashboard` de novo e confirme que a aplicação pede login. A rota `/health` verifica a resposta do servidor. O teste de login verifica o fluxo que depende do Supabase e da sessão.
 
-```bash
-gunicorn --workers 1 --threads 4 --timeout 120 run:app
-```
+Os testes automatizados em `tests/` cobrem a versão Flask e podem ser executados com `python -m pytest tests/ -v` no ambiente Python daquela versão. A versão Node.js ainda precisa de uma suíte automatizada versionada.
 
-### Variáveis de produção
+### Cenário de concorrência a validar
 
-No Render, configure as variáveis de ambiente necessárias, incluindo:
+Em um ambiente de teste com dados fictícios, cadastre um produto com saldo de **1 unidade**. Em dois navegadores ou perfis separados, use duas contas com permissão de movimentação e envie uma saída de **1 unidade** do mesmo produto quase ao mesmo tempo. O resultado esperado é **uma saída registrada, uma recusa por estoque insuficiente e saldo final zero**.
 
-```dotenv
-FLASK_ENV=production
-APP_URL=https://gestao-estoque-m7s4.onrender.com
-```
+## Demonstração
 
-As chaves do Supabase e a chave secreta do Flask devem ser configuradas diretamente no painel do serviço.
+Abra a [tela de login no Netlify](https://gestaofunerarias.netlify.app/login) com uma conta autorizada. No **Painel**, use os filtros de ano e mês para acompanhar as movimentações. Em **Acesso rápido**, abra **Inventário** para consultar saldos e necessidades de reposição.
 
-O deploy do commit `a7993fb` foi concluído com sucesso em **6 de novembro de 2026**, com inicialização do Gunicorn e disponibilidade da página de login.
+O login e o carregamento do painel administrativo foram validados no deploy do Netlify. A validação dos módulos segue tela por tela.
 
-### Observações da hospedagem
+## Limitações conhecidas
 
-O projeto utiliza atualmente sessões armazenadas em arquivos locais e limitação de requisições com armazenamento em memória.
+- **Isolamento por loja.** Algumas regras de acesso ainda consideram o perfil sem restringir a consulta à loja do administrador. A validação com contas de duas lojas está pendente.
+- **Usuários e auditoria.** O módulo Usuários funciona em modo de consulta. Convites e alterações de conta ainda precisam de migração. A auditoria exibe os eventos do administrador autenticado.
+- **Exportação.** A versão Node.js ainda precisa implementar os fluxos de exportação para Excel.
 
-No plano gratuito do Render, o armazenamento local não é persistente. Reinicializações podem encerrar sessões, exigindo novo login.
+## Desenvolvedora
 
-Antes do uso empresarial definitivo, essas limitações precisam ser consideradas juntamente com os testes de segurança e de autorização.
-
-## Versionamento
-
-O código-fonte é versionado com Git e GitHub.
-
-A branch `main` é utilizada pelo Render para publicação automática.
-
-Alterações devem ser revisadas e testadas antes de serem integradas à branch principal.
-
-O arquivo `.gitignore` exclui segredos, sessões, ambientes Python, planilhas, CSVs, bancos locais, exportações, backups e arquivos temporários.
-
-A versão empresarial do projeto deve permanecer em repositório privado.
-
-## Estado atual
-
-**Versão publicada:** commit `a7993fb`.
-
-**Deploy:** concluído com sucesso no Render.
-
-**Validação funcional:** ainda é necessário concluir os testes de navegação autenticada, permissões por perfil e fluxos administrativos existentes antes de considerar a aplicação aprovada para uso operacional definitivo.
-
-Nenhuma aplicação conectada à internet possui risco zero. Antes de utilizar dados empresariais, valide RLS, MFA, backup e restauração, HTTPS e os fluxos de autorização com contas de teste separadas.
-
----
-
-**OSAB — Sistema de Gestão e Controle de Estoque**
-
-Desenvolvido com Python, Flask, Supabase, PostgreSQL, HTML, CSS e JavaScript.
-
-[Visualizar aplicação](https://gestao-estoque-m7s4.onrender.com/) | [Repositório GitHub](https://github.com/raquelgoncalo/gestao-estoque)
+**[Raquel Gonçalo Dias Costa](https://github.com/raquelgoncalo)** · Desenvolvedora Full Stack
