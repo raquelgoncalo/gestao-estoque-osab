@@ -1,5 +1,7 @@
 # OSAB — Gestão de Estoque Multiempresas
 
+<img width="1920" height="1396" alt="image" src="https://github.com/user-attachments/assets/798b0b23-7855-48ff-ae21-d9580e5fa2d2" />
+
 **Sistema web de gestão de estoque para lojas, funerárias e almoxarifados.** Centraliza produtos, movimentações, inventário, compras e relatórios, com autenticação, permissões por perfil e políticas de acesso aos dados por empresa.
 
 > **Estado do projeto:** em desenvolvimento e validação de segurança. A separação de produtos entre duas empresas foi conferida na interface, mas ainda estão pendentes testes de autorização direta na API, revisão completa das políticas do banco e homologação do deploy para utilização comercial.
