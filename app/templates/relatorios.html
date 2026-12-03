@@ -72,10 +72,8 @@
   <section class="panel">
     <h2>Entradas × saídas — últimos 12 meses</h2>
     <div class="chart">
-      {% if maxv is not defined %}
-        {% set maxv = 1 %}
-      {% endif %}
-      {% for m in meses %}
+      {% if maxv is not defined %} {% set maxv = 1 %} {% endif %} {% for m in
+      meses %}
       <div class="chart-row">
         <span>{{m.mes}}</span>
         <div class="bar-track">
